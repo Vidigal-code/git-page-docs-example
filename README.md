@@ -8,11 +8,11 @@ Detailed documentation and working configuration examples for **GitPageDocs**: t
 
 | Language | Start | Configuration | Document guide | Narrow and foldable screens |
 | --- | --- | --- | --- | --- |
-| English | [Getting started](gitpagedocs/docs/versions/0.0.24/en/getting-started.md) | [Reference](gitpagedocs/docs/versions/0.0.24/en/configuration.md) | [RouteGuideTags](gitpagedocs/docs/versions/0.0.24/en/route-guide.md) | [Responsive reading](gitpagedocs/docs/versions/0.0.24/en/responsive-layout.md) |
-| Português | [Primeiros passos](gitpagedocs/docs/versions/0.0.24/pt/getting-started.md) | [Referência](gitpagedocs/docs/versions/0.0.24/pt/configuration.md) | [RouteGuideTags](gitpagedocs/docs/versions/0.0.24/pt/route-guide.md) | [Leitura responsiva](gitpagedocs/docs/versions/0.0.24/pt/responsive-layout.md) |
-| Español | [Primeros pasos](gitpagedocs/docs/versions/0.0.24/es/getting-started.md) | [Referencia](gitpagedocs/docs/versions/0.0.24/es/configuration.md) | [RouteGuideTags](gitpagedocs/docs/versions/0.0.24/es/route-guide.md) | [Lectura adaptable](gitpagedocs/docs/versions/0.0.24/es/responsive-layout.md) |
+| English | [Getting started](gitpagedocs/docs/versions/0.0.32/en/getting-started.md) | [Reference](gitpagedocs/docs/versions/0.0.32/en/configuration.md) | [RouteGuideTags](gitpagedocs/docs/versions/0.0.32/en/route-guide.md) | [Responsive reading](gitpagedocs/docs/versions/0.0.32/en/responsive-layout.md) |
+| Português | [Primeiros passos](gitpagedocs/docs/versions/0.0.32/pt/getting-started.md) | [Referência](gitpagedocs/docs/versions/0.0.32/pt/configuration.md) | [RouteGuideTags](gitpagedocs/docs/versions/0.0.32/pt/route-guide.md) | [Leitura responsiva](gitpagedocs/docs/versions/0.0.32/pt/responsive-layout.md) |
+| Español | [Primeros pasos](gitpagedocs/docs/versions/0.0.32/es/getting-started.md) | [Referencia](gitpagedocs/docs/versions/0.0.32/es/configuration.md) | [RouteGuideTags](gitpagedocs/docs/versions/0.0.32/es/route-guide.md) | [Lectura adaptable](gitpagedocs/docs/versions/0.0.32/es/responsive-layout.md) |
 
-The active documentation version is **0.0.24**. The selector also preserves **0.0.21**, **0.0.17** and **0.0.8** as historical snapshots, including their original file paths. The new version is focused entirely on GitPageDocs; historical snapshots retain the examples originally published with them.
+The active documentation version is **0.0.32**. The selector also preserves **0.0.24**, **0.0.21**, **0.0.17** and **0.0.8** as historical snapshots, including their original file paths. The new version is focused entirely on GitPageDocs; historical snapshots retain the examples originally published with them.
 
 ## Documentation map
 
@@ -26,7 +26,9 @@ The active version has 37 Markdown documents per language, a translated HTML con
 - **Develop GitPageDocs:** package architecture, source-of-truth files, contribution and validation.
 - **Git and GitHub:** reviewing documentation changes, reporting reproducible defects and planning work against observable outcomes.
 
-The 0.0.24 edition covers fixed theme families with independent light/dark modes, the GitHub-style source viewer with folders and breadcrumbs, lightweight background effects, and the desktop document guide that follows its content height and marks the active entry.
+The 0.0.32 edition covers fixed theme families with independent light/dark modes, the GitHub-style source viewer with folders and breadcrumbs, lightweight background effects, and the desktop document guide that follows its content height and marks the active entry.
+
+Recent guidance also covers the source tree scroll area, UTF-16 source text, Markdown controls within the content container, and responsive voice selection.
 
 The combined example uses the actual installation and configuration documents plus the HTML configuration map. The paginated example uses a three-document learning path. The active catalog includes no unrelated video, music or game content.
 
@@ -43,11 +45,12 @@ gitpagedocs/
     pt.json
     es.json
   docs/versions/
-    0.0.24/
+    0.0.32/
       config.json
       en/
       pt/
       es/
+    0.0.24/
     0.0.21/
     0.0.17/
     0.0.8/
@@ -57,7 +60,7 @@ gitpagedocs/
 
 ## Configure the document guide
 
-Version 0.0.24 uses an explicit selection on every Markdown route:
+Version 0.0.32 uses an explicit selection on every Markdown route:
 
 ```json
 {
@@ -88,4 +91,4 @@ The official viewer can load this public repository after its documentation chan
 
 Site identity and version metadata point to this documentation repository. The Source code container deliberately points to the official GitPageDocs implementation so that the architecture references can be followed in the product's code.
 
-The viewer integration targets GitPageDocs **0.0.26** while this documentation edition retains its **0.0.24** identifier and paths. On screens wider than 1024 CSS pixels, the side guide uses the available viewport height before scrolling, taking precedence over TocScrollMaxHeightDesktop. Centered guides above the content and layouts at 1024 pixels and below retain their previous sizing rules.
+The viewer integration targets GitPageDocs **0.0.32** and this documentation edition uses the **0.0.32** identifier and paths. On screens wider than 1024 CSS pixels, the side guide uses the available viewport height before scrolling, taking precedence over TocScrollMaxHeightDesktop. Centered guides above the content and layouts at 1024 pixels and below retain their previous sizing rules.
