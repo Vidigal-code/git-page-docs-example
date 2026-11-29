@@ -2,6 +2,8 @@
 
 This folder is the documentation input for the GitPageDocs viewer. Its active version, **0.0.32**, documents GitPageDocs itself in English, Portuguese and Spanish. It is maintained as curated content; do not replace it blindly with a generic scaffold.
 
+Read the published documentation at [GitPageDocs example](https://vidigal-code.github.io/git-page-docs-example/). The [Pages workflow](../.github/workflows/gitpagedocs-pages.yml) builds GitPageDocs v0.0.32 with this repository content and publishes the complete static export.
+
 ## Files and ownership
 
 | Location | Responsibility |

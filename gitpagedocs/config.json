@@ -371,8 +371,8 @@
     "layoutsConfigPathOficialUrl": "https://github.com/Vidigal-code/git-page-docs/blob/v0.0.32/gitpagelayouts/layoutsConfig.json",
     "layoutsConfigPath": "",
     "layoutsConfigPathTemplates": "",
-    "repositorySearchHome": true,
-    "rendering": "https://vidigal-code.github.io/git-page-docs/",
+    "repositorySearchHome": false,
+    "rendering": "https://vidigal-code.github.io/git-page-docs-example/",
     "AiChatEnabled": true,
     "docsAccess": {
       "enabled": false,

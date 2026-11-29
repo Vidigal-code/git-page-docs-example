@@ -2,7 +2,7 @@
 
 Detailed documentation and working configuration examples for **GitPageDocs**: the repository documentation viewer, its CLI, shared tools and MCP server. This repository contains Markdown, JSON and local HTML documentation assets. The product implementation is maintained in [Vidigal-code/git-page-docs](https://github.com/Vidigal-code/git-page-docs).
 
-[Open the documentation](https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs-example/) · [Product source](https://github.com/Vidigal-code/git-page-docs) · [CLI reference](https://github.com/Vidigal-code/git-page-docs/blob/main/cli/README.md) · [MCP reference](https://github.com/Vidigal-code/git-page-docs/blob/main/mcp/README.md)
+[Open the documentation](https://vidigal-code.github.io/git-page-docs-example/) · [Product source](https://github.com/Vidigal-code/git-page-docs) · [CLI reference](https://github.com/Vidigal-code/git-page-docs/blob/main/cli/README.md) · [MCP reference](https://github.com/Vidigal-code/git-page-docs/blob/main/mcp/README.md)
 
 ## Read in your language
 
@@ -87,7 +87,7 @@ For narrow screens and foldable devices, the documentation provides a repeatable
 
 ## Publication and references
 
-The official viewer can load this public repository after its documentation changes are pushed. A dedicated exported site has a separate build/deployment lifecycle; see the deployment guide before choosing that model. This repository does not contain a separate backend, database or product API.
+This repository publishes its curated documentation at [GitPageDocs example](https://vidigal-code.github.io/git-page-docs-example/) through the [Pages workflow](.github/workflows/gitpagedocs-pages.yml). Changes to gitpagedocs/ or the Pages workflow on main build the pinned GitPageDocs v0.0.32 runtime with this content and deploy the complete static export. This repository does not contain a separate backend, database or product API.
 
 Site identity and version metadata point to this documentation repository. The Source code container deliberately points to the official GitPageDocs implementation so that the architecture references can be followed in the product's code.
 
