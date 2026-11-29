@@ -2,7 +2,7 @@
 
 This folder is the documentation input for the GitPageDocs viewer. Its active version, **0.0.32**, documents GitPageDocs itself in English, Portuguese and Spanish. It is maintained as curated content; do not replace it blindly with a generic scaffold.
 
-Read the published documentation at [GitPageDocs example](https://vidigal-code.github.io/git-page-docs-example/). The [Pages workflow](../.github/workflows/gitpagedocs-pages.yml) builds GitPageDocs v0.0.32 with this repository content and publishes the complete static export.
+Read the published documentation at [GitPageDocs example](https://vidigal-code.github.io/git-page-docs-example/). The [Pages workflow](../.github/workflows/gitpagedocs-pages.yml) builds GitPageDocs v0.0.33 with this repository content and publishes the complete static export.
 
 ## Files and ownership
 
@@ -47,4 +47,8 @@ Markdown and JSON use their parser/renderer validation. There is no TypeScript a
 
 The official content sources are `cli/content/` in the [GitPageDocs source repository](https://github.com/Vidigal-code/git-page-docs/tree/main/cli/content), with route defaults and metadata under `cli/builders/` and `cli/data/`. Update factual references from those sources, then preserve this site's focused examples, repository identity, translations and historical paths.
 
-The official theme catalog is pinned to `v0.0.32`. A new pin should correspond to the GitPageDocs release used by the viewer. Do not confuse that product tag with a release of this documentation repository. The Source code container points to the product implementation; site/version repository links identify this documentation repository.
+The official theme catalog is pinned to `v0.0.33`. A new pin should correspond to the GitPageDocs release used by the viewer. Do not confuse that product tag with a release of this documentation repository. The Source code container points to the product implementation; site/version repository links identify this documentation repository.
+
+## Layout configuration
+
+Layout settings use the official `gitpagelayouts/config.json` catalog, which contains `base`, `layouts` and `fallbackLayoutIds`. The upstream `gitpagelayouts/templates/`, `gitpagelayouts/docs/` and `gitpagelayouts/README.md` remain available. `pnpm run layouts:sync` regenerates templates and layout documentation from that catalog.

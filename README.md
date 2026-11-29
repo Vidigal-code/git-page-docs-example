@@ -87,7 +87,7 @@ For narrow screens and foldable devices, the documentation provides a repeatable
 
 ## Publication and references
 
-This repository publishes its curated documentation at [GitPageDocs example](https://vidigal-code.github.io/git-page-docs-example/) through the [Pages workflow](.github/workflows/gitpagedocs-pages.yml). Changes to gitpagedocs/ or the Pages workflow on main build the pinned GitPageDocs v0.0.32 runtime with this content and deploy the complete static export. This repository does not contain a separate backend, database or product API.
+This repository publishes its curated documentation at [GitPageDocs example](https://vidigal-code.github.io/git-page-docs-example/) through the [Pages workflow](.github/workflows/gitpagedocs-pages.yml). Changes to gitpagedocs/ or the Pages workflow on main build the pinned GitPageDocs v0.0.33 runtime with this content and deploy the complete static export. This repository does not contain a separate backend, database or product API.
 
 Site identity and version metadata point to this documentation repository. The Source code container deliberately points to the official GitPageDocs implementation so that the architecture references can be followed in the product's code.
 

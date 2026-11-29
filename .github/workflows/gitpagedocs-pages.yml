@@ -31,9 +31,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Prepare GitPageDocs v0.0.32 runtime
+      - name: Prepare GitPageDocs v0.0.33 runtime
         run: |
-          git clone --depth 1 --branch v0.0.32 https://github.com/Vidigal-code/git-page-docs.git .gitpagedocs-runtime
+          git clone --depth 1 --branch v0.0.33 https://github.com/Vidigal-code/git-page-docs.git .gitpagedocs-runtime
           cp .gitpagedocs-runtime/gitpagedocs/icon.svg /tmp/gitpagedocs-default-icon.svg
           rm -rf .gitpagedocs-runtime/gitpagedocs
           cp -R gitpagedocs .gitpagedocs-runtime/gitpagedocs

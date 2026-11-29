@@ -2,7 +2,7 @@
 
 Repository search carries the selected theme and light/dark mode into the destination documentation. If that theme is available in the destination catalog, it remains selected. Otherwise the viewer uses the destination documentation's configured default theme and mode.
 
-Themes are JSON templates mapped by `layoutsConfig.json`.
+Themes are JSON templates mapped by `gitpagelayouts/config.json`.
 
 ## Strategy options
 
@@ -11,8 +11,7 @@ Themes are JSON templates mapped by `layoutsConfig.json`.
 
 ## Local layout files
 
-- `gitpagelayouts/layoutsConfig.json`
-- `gitpagelayouts/layoutsFallbackConfig.json`
+- `gitpagelayouts/config.json`
 - `gitpagelayouts/templates/*.json`
 
 ## Template model
@@ -37,9 +36,9 @@ Each template usually includes:
 
 Select an installed theme through the theme selector or configure `site.ThemeDefault` with its exact ID. `ThemeModeDefault` sets the initial light/dark mode. `HideThemeSelector` hides the selector; the selected theme still applies.
 
-For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `layoutsConfig.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
+For your own repository, run the CLI with `--layoutconfig`, then edit the generated template and keep its ID consistent with `gitpagelayouts/config.json`. A route's content and `site.icons` remain independent of the theme catalog. Use `currentColor` for icons that should inherit the active text color, or configure separate dark/light colors with sufficient contrast.
 
-When contributing to GitPageDocs itself, the authoring source is `gitpagelayouts/v2/base.json` plus `gitpagelayouts/v2/layouts/<id>.json`. Run `pnpm layouts:sync` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
+When contributing to GitPageDocs itself, the authoring source is `gitpagelayouts/config.json`: shared defaults belong in `base`, per-theme metadata and overrides in `layouts`, and fallback selections in `fallbackLayoutIds`. Run `pnpm layouts:sync` to regenerate templates and documentation. Direct edits to generated templates can be overwritten by that synchronization.
 
 ## Animated backgrounds and 20 paired parallax families
 
@@ -235,7 +234,7 @@ Colors accept CSS values such as hex, `rgb(...)` or `var(--primary)`. An omitted
 
 ### Authoring and compatibility
 
-In this repository, add a preset under `gitpagelayouts/v2/layouts/` with `overrides.backgroundEffects` and register its metadata in `layoutsConfig.json`. `pnpm run layouts:sync` expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit `cli/data/animated-layouts.mjs` directly. The generated template uses top-level `backgroundEffects`, not a field inside `animations`.
+In this repository, add the preset metadata and `overrides.backgroundEffects` to its entry in `gitpagelayouts/config.json` under `layouts`. `pnpm run layouts:sync` expands the template, documents the preset and compiles the same background/palette into package-local CLI data. Do not edit `cli/data/animated-layouts.mjs` directly. The generated template uses top-level `backgroundEffects`, not a field inside `animations`.
 
 The official catalog and `npx @gitpagedocs/cli --layoutconfig` expose the same 124 themes, including all 60 animated presets. Existing configurations and all 84 earlier themes keep working. Older viewers without background support still use the template's ordinary colors and components.
 
