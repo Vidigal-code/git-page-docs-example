@@ -46,7 +46,7 @@
     "blockLink": true,
     "browseAll": false
   },
-  "routes-md": [
+  "routesMd": [
     {
       "id": 13,
       "title": {
@@ -93,10 +93,10 @@
         "es": "gitpagedocs/docs/versions/0.0.17/es/getting-started.md"
       },
       "fullscreenEnabled": true,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 2,
@@ -116,10 +116,10 @@
         "es": "gitpagedocs/docs/versions/0.0.17/es/project-overview.md"
       },
       "fullscreenEnabled": true,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "audio": {
         "enabled": true,
         "autoPlayOnLoad": true,
@@ -155,10 +155,10 @@
         "es": "gitpagedocs/docs/versions/0.0.17/es/functionalities.md"
       },
       "fullscreenEnabled": true,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "authorization": {
         "requiredRoles": [
           "maintainer"
@@ -183,10 +183,10 @@
         "es": "gitpagedocs/docs/versions/0.0.17/es/github-issues-projects.md"
       },
       "fullscreenEnabled": true,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false
     },
     {
       "id": 5,
@@ -206,14 +206,14 @@
         "es": "gitpagedocs/docs/versions/0.0.17/es/git-introduction.md"
       },
       "fullscreenEnabled": true,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "hierarchyPage": {
         "video": 0,
         "md": 1,
-        "source-viewer": 2,
+        "sourceViewer": 2,
         "html": 3,
         "audio": 4
       }
@@ -236,10 +236,10 @@
         "es": "gitpagedocs/docs/versions/0.0.17/es/authorized-routes.md"
       },
       "fullscreenEnabled": true,
-      "RouteguideBrand": true,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
+      "routeGuideBrand": true,
+      "routeGuideSpecificBrand": [],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
       "authorization": {
         "accessKeyId": "docs-key",
         "requiredRoles": [
@@ -255,7 +255,7 @@
       }
     }
   ],
-  "routes-source-viewer": [
+  "routesSourceViewer": [
     {
       "id": 7,
       "title": {
@@ -269,16 +269,16 @@
         "es": "Explora el arbol del repositorio, navega por carpetas y previsualiza archivos directamente en la documentacion."
       },
       "fullscreenEnabled": false,
-      "RouteguideBrand": false,
-      "RouteGuideSpeciFicbrand": [],
-      "RouteguideBrandPosition": "center",
-      "RouteguideBrandContainerTop": false,
-      "source-viewer": true,
-      "source-viewer-path": "https://github.com/Vidigal-code/git-page-docs-example/tree/main"
+      "routeGuideBrand": false,
+      "routeGuideSpecificBrand": [],
+      "routeGuideBrandPosition": "center",
+      "routeGuideBrandContainerTop": false,
+      "sourceViewer": true,
+      "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs-example/tree/main"
     }
   ],
-  "routes-html": [],
-  "routes-video": [
+  "routesHtml": [],
+  "routesVideo": [
     {
       "id": 5,
       "title": {
@@ -437,7 +437,7 @@
       }
     }
   ],
-  "routes-audio": [
+  "routesAudio": [
     {
       "id": 12,
       "title": {
@@ -465,235 +465,235 @@
       }
     }
   ],
-  "menus-header-md": [
+  "menusHeaderMd": [
     {
       "id": 13,
       "pt": {
         "title": "Contexto e fluxos do projeto",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/project-guide.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/project-guide.md"
       },
       "en": {
         "title": "Project context and workflows",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/project-guide.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/project-guide.md"
       },
       "es": {
         "title": "Contexto y flujos del proyecto",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/project-guide.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/project-guide.md"
       }
     },
     {
       "id": 14,
       "pt": {
         "title": "Referência do código",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/source-reference.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/source-reference.md"
       },
       "en": {
         "title": "Source reference",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/source-reference.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/source-reference.md"
       },
       "es": {
         "title": "Referencia del código",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/source-reference.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/source-reference.md"
       }
     },
     {
       "id": 1,
       "pt": {
         "title": "Primeiros passos",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/getting-started.md"
       },
       "en": {
         "title": "Getting Started",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/getting-started.md"
       },
       "es": {
         "title": "Primeros pasos",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/getting-started.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/getting-started.md"
       }
     },
     {
       "id": 2,
       "pt": {
         "title": "Visão geral do projeto",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/project-overview.md"
       },
       "en": {
         "title": "Project overview",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/project-overview.md"
       },
       "es": {
         "title": "Visión general del proyecto",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/project-overview.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/project-overview.md"
       }
     },
     {
       "id": 3,
       "pt": {
         "title": "Funcionalidades",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/functionalities.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/functionalities.md"
       },
       "en": {
         "title": "Functionalities",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/functionalities.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/functionalities.md"
       },
       "es": {
         "title": "Funcionalidades",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/functionalities.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/functionalities.md"
       }
     },
     {
       "id": 4,
       "pt": {
         "title": "GitHub Issues e Projects",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/github-issues-projects.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/github-issues-projects.md"
       },
       "en": {
         "title": "GitHub issues and projects",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/github-issues-projects.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/github-issues-projects.md"
       },
       "es": {
         "title": "GitHub issues y projects",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/github-issues-projects.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/github-issues-projects.md"
       }
     },
     {
       "id": 5,
       "pt": {
         "title": "Introdução ao Git",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/git-introduction.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/git-introduction.md"
       },
       "en": {
         "title": "Introduction to Git",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/git-introduction.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/git-introduction.md"
       },
       "es": {
         "title": "Introducción a Git",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/git-introduction.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/git-introduction.md"
       }
     },
     {
       "id": 6,
       "pt": {
         "title": "Rotas autorizadas",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/pt/authorized-routes.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/pt/authorized-routes.md"
       },
       "en": {
         "title": "Authorized routes",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/en/authorized-routes.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/en/authorized-routes.md"
       },
       "es": {
         "title": "Rutas autorizadas",
-        "path-click": "gitpagedocs/docs/versions/0.0.17/es/authorized-routes.md"
+        "pathClick": "gitpagedocs/docs/versions/0.0.17/es/authorized-routes.md"
       }
     }
   ],
-  "menus-header-source-viewer": [
+  "menusHeaderSourceViewer": [
     {
       "id": 7,
       "pt": {
         "title": "Codigo fonte",
-        "path-click": "page:7"
+        "pathClick": "page:7"
       },
       "en": {
         "title": "Source code",
-        "path-click": "page:7"
+        "pathClick": "page:7"
       },
       "es": {
         "title": "Codigo fuente",
-        "path-click": "page:7"
+        "pathClick": "page:7"
       }
     }
   ],
-  "menus-header-html": [],
-  "menus-header-video": [
+  "menusHeaderHtml": [],
+  "menusHeaderVideo": [
     {
       "id": 8,
       "pt": {
         "title": "Interactive vs non-interactive modes | C...",
-        "path-click": "page:8"
+        "pathClick": "page:8"
       },
       "en": {
         "title": "Interactive vs non-interactive modes | C...",
-        "path-click": "page:8"
+        "pathClick": "page:8"
       },
       "es": {
         "title": "Interactive vs non-interactive modes | C...",
-        "path-click": "page:8"
+        "pathClick": "page:8"
       }
     },
     {
       "id": 9,
       "pt": {
         "title": "How to use GitHub issues and projects | ...",
-        "path-click": "page:9"
+        "pathClick": "page:9"
       },
       "en": {
         "title": "How to use GitHub issues and projects | ...",
-        "path-click": "page:9"
+        "pathClick": "page:9"
       },
       "es": {
         "title": "How to use GitHub issues and projects | ...",
-        "path-click": "page:9"
+        "pathClick": "page:9"
       }
     },
     {
       "id": 10,
       "pt": {
         "title": "How I built an AI Python tutor with the ...",
-        "path-click": "page:10"
+        "pathClick": "page:10"
       },
       "en": {
         "title": "How I built an AI Python tutor with the ...",
-        "path-click": "page:10"
+        "pathClick": "page:10"
       },
       "es": {
         "title": "How I built an AI Python tutor with the ...",
-        "path-click": "page:10"
+        "pathClick": "page:10"
       }
     },
     {
       "id": 11,
       "pt": {
         "title": "A brief introduction to Git for beginner...",
-        "path-click": "page:11"
+        "pathClick": "page:11"
       },
       "en": {
         "title": "A brief introduction to Git for beginner...",
-        "path-click": "page:11"
+        "pathClick": "page:11"
       },
       "es": {
         "title": "A brief introduction to Git for beginner...",
-        "path-click": "page:11"
+        "pathClick": "page:11"
       }
     }
   ],
-  "menus-header-audio": [
+  "menusHeaderAudio": [
     {
       "id": 12,
       "pt": {
         "title": "Trilha de audio",
-        "path-click": "page:12"
+        "pathClick": "page:12"
       },
       "en": {
         "title": "Audio track",
-        "path-click": "page:12"
+        "pathClick": "page:12"
       },
       "es": {
         "title": "Pista de audio",
-        "path-click": "page:12"
+        "pathClick": "page:12"
       }
     }
   ],
   "hierarchyPage": {
     "md": 0,
-    "source-viewer": 1,
+    "sourceViewer": 1,
     "html": 2,
     "video": 3,
     "audio": 4
   },
   "hierarchyMenu": {
     "md": 0,
-    "source-viewer": 1,
+    "sourceViewer": 1,
     "html": 2,
     "video": 3,
     "audio": 4
