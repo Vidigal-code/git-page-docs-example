@@ -1,0 +1,542 @@
+{
+  "routeDefaults": {
+    "titleCss": "font-size: 1.85rem; font-weight: 700;",
+    "titleDarkCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+    "titleLightCss": "font-size: 1.85rem; font-weight: 700; color: var(--text);",
+    "titlePosition": "center",
+    "titleIsVisible": true,
+    "descriptionCss": "font-size: 1.2rem; font-weight: 500;",
+    "descriptionDarkCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+    "descriptionLightCss": "font-size: 1.2rem; font-weight: 500; color: var(--text-secondary);",
+    "descriptionPosition": "center",
+    "descriptionIsVisible": true,
+    "fullscreenEnabled": true,
+    "marginTop": "",
+    "marginBottom": "",
+    "blockLink": true,
+    "browseAll": false,
+    "routeGuideBrand": true,
+    "routeGuideSpecificBrand": [],
+    "routeGuideTags": [
+      "h1",
+      "h2",
+      "h3"
+    ],
+    "routeGuideBrandPosition": "center",
+    "routeGuideBrandContainerTop": false
+  },
+  "routesMd": [
+    {
+      "id": 1,
+      "title": {
+        "pt": "Visão geral e primeiros passos",
+        "en": "Overview and getting started",
+        "es": "Visão geral e primeiros passos"
+      },
+      "description": {
+        "pt": "O que é o Git Page Docs, o que ele gera, o que instalar (Node.js 22.12+, npm, pnpm) e como escrever e publicar o primeiro site de documentação.",
+        "en": "What Git Page Docs is, what it generates, what to install (Node.js 22.12+, npm, pnpm) and how to write and publish your first documentation site.",
+        "es": "O que é o Git Page Docs, o que ele gera, o que instalar (Node.js 22.12+, npm, pnpm) e como escrever e publicar o primeiro site de documentação."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/overview.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/overview.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/overview.md"
+      }
+    },
+    {
+      "id": 2,
+      "title": {
+        "pt": "Linha de comando: comandos, opções e perguntas",
+        "en": "Command line: commands, options and prompts",
+        "es": "Linha de comando: comandos, opções e perguntas"
+      },
+      "description": {
+        "pt": "Referência completa do comando gitpagedocs: cada comando, subcomando e opção, as perguntas feitas no terminal, o comportamento quando ninguém pode responder e os códigos de saída.",
+        "en": "Complete reference for the gitpagedocs command: every command, subcommand and option, the questions asked in the terminal, the behavior when no one can answer, and the exit codes.",
+        "es": "Referência completa do comando gitpagedocs: cada comando, subcomando e opção, as perguntas feitas no terminal, o comportamento quando ninguém pode responder e os códigos de saída."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-reference.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/cli-reference.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-reference.md"
+      }
+    },
+    {
+      "id": 3,
+      "title": {
+        "pt": "O arquivo .gitpagedocsconfig, chave por chave",
+        "en": "The .gitpagedocsconfig file, key by key",
+        "es": "O arquivo .gitpagedocsconfig, chave por chave"
+      },
+      "description": {
+        "pt": "Onde fica o .gitpagedocsconfig, como se organizam as seções global, projects e config, o efeito e o valor padrão de cada chave e os comandos que leem, movem, alteram e apagam o arquivo.",
+        "en": "Where .gitpagedocsconfig is located, how the global, projects and config sections are organized, the effect and default value of each key, and the commands that read, move, change and delete the file.",
+        "es": "Onde fica o .gitpagedocsconfig, como se organizam as seções global, projects e config, o efeito e o valor padrão de cada chave e os comandos que leem, movem, alteram e apagam o arquivo."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-configuration-file.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/cli-configuration-file.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-configuration-file.md"
+      }
+    },
+    {
+      "id": 4,
+      "title": {
+        "pt": "Documentar um projeto com IA",
+        "en": "Documenting a project with AI",
+        "es": "Documentar um projeto com IA"
+      },
+      "description": {
+        "pt": "Como o Git Page Docs usa um modelo de IA para escrever a documentação de um projeto: provedores e modelos, chaves de API, fontes lidas e excluídas, limites das requisições e a geração do plano, das páginas e das traduções.",
+        "en": "How Git Page Docs uses an AI model to write a project's documentation: providers and models, API keys, sources that are read and excluded, request limits, and the generation of the plan, the pages and the translations.",
+        "es": "Como o Git Page Docs usa um modelo de IA para escrever a documentação de um projeto: provedores e modelos, chaves de API, fontes lidas e excluídas, limites das requisições e a geração do plano, das páginas e das traduções."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/ai-documentation.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/ai-documentation.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/ai-documentation.md"
+      }
+    },
+    {
+      "id": 5,
+      "title": {
+        "pt": "Publicação com GitHub Pages",
+        "en": "Publishing with GitHub Pages",
+        "es": "Publicação com GitHub Pages"
+      },
+      "description": {
+        "pt": "Como o gitpagedocs escolhe o repositório e o caminho do site, escreve o workflow gitpagedocs-pages.yml, faz commit e push, configura o GitHub Pages e o que fazer quando algo falha. A página também cobre a distribuição autônoma gerada com --home.",
+        "en": "How gitpagedocs chooses the repository and the site path, writes the gitpagedocs-pages.yml workflow, commits and pushes, sets up GitHub Pages, and what to do when something fails. The page also covers the standalone distribution generated with --home.",
+        "es": "Como o gitpagedocs escolhe o repositório e o caminho do site, escreve o workflow gitpagedocs-pages.yml, faz commit e push, configura o GitHub Pages e o que fazer quando algo falha. A página também cobre a distribuição autônoma gerada com --home."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/github-pages-publishing.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/github-pages-publishing.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/github-pages-publishing.md"
+      }
+    },
+    {
+      "id": 6,
+      "title": {
+        "pt": "A pasta gitpagedocs/: config.json, idiomas, versões e páginas",
+        "en": "The gitpagedocs/ folder: config.json, languages, versions and pages",
+        "es": "A pasta gitpagedocs/: config.json, idiomas, versões e páginas"
+      },
+      "description": {
+        "pt": "O contrato da pasta gitpagedocs/: o que cada arquivo guarda, as chaves de config.json e das configurações de versão no formato compacto, os arquivos de idioma, o arquivo gitpagedocsconfig da raiz do projeto e o que uma nova escrita do CLI preserva.",
+        "en": "The contract of the gitpagedocs/ folder: what each file holds, the keys of config.json and of the version configurations in the compact format, the language files, the gitpagedocsconfig file at the project root and what a new write by the CLI preserves.",
+        "es": "O contrato da pasta gitpagedocs/: o que cada arquivo guarda, as chaves de config.json e das configurações de versão no formato compacto, os arquivos de idioma, o arquivo gitpagedocsconfig da raiz do projeto e o que uma nova escrita do CLI preserva."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/docs-folder.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/docs-folder.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/docs-folder.md"
+      }
+    },
+    {
+      "id": 7,
+      "title": {
+        "pt": "Conteúdo das páginas: Markdown, HTML, vídeo, áudio e outros contêineres",
+        "en": "Page content: Markdown, HTML, video, audio and other containers",
+        "es": "Conteúdo das páginas: Markdown, HTML, vídeo, áudio e outros contêineres"
+      },
+      "description": {
+        "pt": "Referência de cada tipo de rota e contêiner que uma página do Git Page Docs pode mostrar (Markdown, HTML, vídeo, áudio, PDF, Mermaid, código, downloads, links, capa e visualizador de código), com blocos ordenados, paginação, botão de voltar ao topo e marcadores.",
+        "en": "Reference for each route and container type a Git Page Docs page can show (Markdown, HTML, video, audio, PDF, Mermaid, code, downloads, links, cover and source viewer), with ordered blocks, pagination, the back-to-top button and markers.",
+        "es": "Referência de cada tipo de rota e contêiner que uma página do Git Page Docs pode mostrar (Markdown, HTML, vídeo, áudio, PDF, Mermaid, código, downloads, links, capa e visualizador de código), com blocos ordenados, paginação, botão de voltar ao topo e marcadores."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/page-content.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/page-content.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/page-content.md"
+      }
+    },
+    {
+      "id": 8,
+      "title": {
+        "pt": "O visualizador do site: busca, navegação, idiomas e senha",
+        "en": "The site viewer: search, navigation, languages and password",
+        "es": "O visualizador do site: busca, navegação, idiomas e senha"
+      },
+      "description": {
+        "pt": "Como o visualizador Next.js do Git Page Docs encontra e abre uma documentação: a busca de repositórios, as rotas e os parâmetros de URL, a navegação e o modo foco, os seletores de idioma e versão, as rotas autorizadas e a senha da documentação.",
+        "en": "How the Git Page Docs Next.js viewer finds and opens a documentation site: repository search, routes and URL parameters, navigation and focus mode, the language and version selectors, authorized routes and the documentation password.",
+        "es": "Como o visualizador Next.js do Git Page Docs encontra e abre uma documentação: a busca de repositórios, as rotas e os parâmetros de URL, a navegação e o modo foco, os seletores de idioma e versão, as rotas autorizadas e a senha da documentação."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/site-viewer.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/site-viewer.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/site-viewer.md"
+      }
+    },
+    {
+      "id": 9,
+      "title": {
+        "pt": "Temas, layouts e fundos animados",
+        "en": "Themes, layouts and animated backgrounds",
+        "es": "Temas, layouts e fundos animados"
+      },
+      "description": {
+        "pt": "Descreve o catálogo de 254 temas, de onde o visualizador lê os layouts (oficiais ou locais), como o catálogo é escrito em gitpagelayouts/source/ e gerado com pnpm run layouts:sync, e como personalizar os fundos animados com site.backgroundEffects.",
+        "en": "Describes the catalog of 254 themes, where the viewer reads the layouts from (official or local), how the catalog is written in gitpagelayouts/source/ and generated with pnpm run layouts:sync, and how to customize the animated backgrounds with site.backgroundEffects.",
+        "es": "Descreve o catálogo de 254 temas, de onde o visualizador lê os layouts (oficiais ou locais), como o catálogo é escrito em gitpagelayouts/source/ e gerado com pnpm run layouts:sync, e como personalizar os fundos animados com site.backgroundEffects."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/themes-and-layouts.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/themes-and-layouts.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/themes-and-layouts.md"
+      }
+    },
+    {
+      "id": 10,
+      "title": {
+        "pt": "Chat de IA no site e console /ai",
+        "en": "AI chat on the site and the /ai console",
+        "es": "Chat de IA no site e console /ai"
+      },
+      "description": {
+        "pt": "Como funcionam a gaveta de chat de IA da documentação e o console /ai: o cofre cifrado com senha local, o bloqueio por inatividade, as chaves site.aiChat* e o uso de um servidor próprio autenticado por JWT.",
+        "en": "How the documentation's AI chat drawer and the /ai console work: the vault encrypted with a local password, the inactivity lock, the site.aiChat* keys and the use of your own server authenticated by JWT.",
+        "es": "Como funcionam a gaveta de chat de IA da documentação e o console /ai: o cofre cifrado com senha local, o bloqueio por inatividade, as chaves site.aiChat* e o uso de um servidor próprio autenticado por JWT."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/site-ai-chat.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/site-ai-chat.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/site-ai-chat.md"
+      }
+    },
+    {
+      "id": 11,
+      "title": {
+        "pt": "Servidor MCP e suas ferramentas",
+        "en": "MCP server and its tools",
+        "es": "Servidor MCP e suas ferramentas"
+      },
+      "description": {
+        "pt": "Como instalar, iniciar e conectar o servidor MCP do Git Page Docs, o que fazem cada uma das 22 ferramentas e dos 7 recursos, como escolher o provedor de IA e quais limites e proteções valem.",
+        "en": "How to install, start and connect the Git Page Docs MCP server, what each of the 22 tools and 7 resources does, how to choose the AI provider, and which limits and protections apply.",
+        "es": "Como instalar, iniciar e conectar o servidor MCP do Git Page Docs, o que fazem cada uma das 22 ferramentas e dos 7 recursos, como escolher o provedor de IA e quais limites e proteções valem."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/mcp-server.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/mcp-server.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/mcp-server.md"
+      }
+    },
+    {
+      "id": 12,
+      "title": {
+        "pt": "O pacote compartilhado @gitpagedocs/tools",
+        "en": "The shared @gitpagedocs/tools package",
+        "es": "O pacote compartilhado @gitpagedocs/tools"
+      },
+      "description": {
+        "pt": "Descreve os módulos do núcleo compartilhado @gitpagedocs/tools: IA, criptografia, segurança, cache, recuperação, configuração, sistema de arquivos, documentação, logger e erros. Também lista as exportações por subcaminho e indica quais delas podem ir para o navegador.",
+        "en": "Describes the modules of the shared @gitpagedocs/tools core: AI, cryptography, security, cache, retrieval, configuration, file system, documentation, logger and errors. It also lists the exports by subpath and states which of them can go to the browser.",
+        "es": "Descreve os módulos do núcleo compartilhado @gitpagedocs/tools: IA, criptografia, segurança, cache, recuperação, configuração, sistema de arquivos, documentação, logger e erros. Também lista as exportações por subcaminho e indica quais delas podem ir para o navegador."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/tools-package.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/tools-package.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/tools-package.md"
+      }
+    },
+    {
+      "id": 13,
+      "title": {
+        "pt": "Arquitetura do monorepo",
+        "en": "Monorepo architecture",
+        "es": "Arquitetura do monorepo"
+      },
+      "description": {
+        "pt": "Como os pacotes frontend, cli, mcp e tools se organizam no monorepo pnpm + turborepo, como dependem uns dos outros e como os dados vão do CLI à pasta gitpagedocs/ e dela ao visualizador.",
+        "en": "How the frontend, cli, mcp and tools packages are organized in the pnpm + turborepo monorepo, how they depend on one another, and how data flows from the CLI to the gitpagedocs/ folder and from there to the viewer.",
+        "es": "Como os pacotes frontend, cli, mcp e tools se organizam no monorepo pnpm + turborepo, como dependem uns dos outros e como os dados vão do CLI à pasta gitpagedocs/ e dela ao visualizador."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/architecture.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/architecture.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/architecture.md"
+      }
+    },
+    {
+      "id": 14,
+      "title": {
+        "pt": "Desenvolvimento, testes e publicação de versões",
+        "en": "Development, testing and release publishing",
+        "es": "Desenvolvimento, testes e publicação de versões"
+      },
+      "description": {
+        "pt": "Como preparar o ambiente do monorepo, o que faz cada script, como funcionam os testes Vitest, Playwright e smoke com baseline, o que a integração contínua verifica e como as versões chegam ao npm.",
+        "en": "How to set up the monorepo environment, what each script does, how the Vitest, Playwright and baseline smoke tests work, what continuous integration checks and how releases reach npm.",
+        "es": "Como preparar o ambiente do monorepo, o que faz cada script, como funcionam os testes Vitest, Playwright e smoke com baseline, o que a integração contínua verifica e como as versões chegam ao npm."
+      },
+      "path": {
+        "pt": "gitpagedocs/docs/versions/1.0.0/pt/md/development-and-release.md",
+        "en": "gitpagedocs/docs/versions/1.0.0/en/md/development-and-release.md",
+        "es": "gitpagedocs/docs/versions/1.0.0/pt/md/development-and-release.md"
+      }
+    }
+  ],
+  "routesSourceViewer": [],
+  "routesHtml": [],
+  "routesVideo": [],
+  "routesAudio": [],
+  "routesPdf": [],
+  "routesMmd": [],
+  "routesCode": [],
+  "routesDownloads": [],
+  "routesHome": [],
+  "routesLinks": [],
+  "routes": [],
+  "pages": [],
+  "menusHeaderMd": [
+    {
+      "id": 1,
+      "pt": {
+        "title": "Visão geral e primeiros passos",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/overview.md"
+      },
+      "en": {
+        "title": "Overview and getting started",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/overview.md"
+      },
+      "es": {
+        "title": "Visão geral e primeiros passos",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/overview.md"
+      }
+    },
+    {
+      "id": 2,
+      "pt": {
+        "title": "Linha de comando: comandos, opções e perguntas",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-reference.md"
+      },
+      "en": {
+        "title": "Command line: commands, options and prompts",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/cli-reference.md"
+      },
+      "es": {
+        "title": "Linha de comando: comandos, opções e perguntas",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-reference.md"
+      }
+    },
+    {
+      "id": 3,
+      "pt": {
+        "title": "O arquivo .gitpagedocsconfig, chave por chave",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-configuration-file.md"
+      },
+      "en": {
+        "title": "The .gitpagedocsconfig file, key by key",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/cli-configuration-file.md"
+      },
+      "es": {
+        "title": "O arquivo .gitpagedocsconfig, chave por chave",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/cli-configuration-file.md"
+      }
+    },
+    {
+      "id": 4,
+      "pt": {
+        "title": "Documentar um projeto com IA",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/ai-documentation.md"
+      },
+      "en": {
+        "title": "Documenting a project with AI",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/ai-documentation.md"
+      },
+      "es": {
+        "title": "Documentar um projeto com IA",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/ai-documentation.md"
+      }
+    },
+    {
+      "id": 5,
+      "pt": {
+        "title": "Publicação com GitHub Pages",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/github-pages-publishing.md"
+      },
+      "en": {
+        "title": "Publishing with GitHub Pages",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/github-pages-publishing.md"
+      },
+      "es": {
+        "title": "Publicação com GitHub Pages",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/github-pages-publishing.md"
+      }
+    },
+    {
+      "id": 6,
+      "pt": {
+        "title": "A pasta gitpagedocs/: config.json, idiomas, versões e páginas",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/docs-folder.md"
+      },
+      "en": {
+        "title": "The gitpagedocs/ folder: config.json, languages, versions and pages",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/docs-folder.md"
+      },
+      "es": {
+        "title": "A pasta gitpagedocs/: config.json, idiomas, versões e páginas",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/docs-folder.md"
+      }
+    },
+    {
+      "id": 7,
+      "pt": {
+        "title": "Conteúdo das páginas: Markdown, HTML, vídeo, áudio e outros contêineres",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/page-content.md"
+      },
+      "en": {
+        "title": "Page content: Markdown, HTML, video, audio and other containers",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/page-content.md"
+      },
+      "es": {
+        "title": "Conteúdo das páginas: Markdown, HTML, vídeo, áudio e outros contêineres",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/page-content.md"
+      }
+    },
+    {
+      "id": 8,
+      "pt": {
+        "title": "O visualizador do site: busca, navegação, idiomas e senha",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/site-viewer.md"
+      },
+      "en": {
+        "title": "The site viewer: search, navigation, languages and password",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/site-viewer.md"
+      },
+      "es": {
+        "title": "O visualizador do site: busca, navegação, idiomas e senha",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/site-viewer.md"
+      }
+    },
+    {
+      "id": 9,
+      "pt": {
+        "title": "Temas, layouts e fundos animados",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/themes-and-layouts.md"
+      },
+      "en": {
+        "title": "Themes, layouts and animated backgrounds",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/themes-and-layouts.md"
+      },
+      "es": {
+        "title": "Temas, layouts e fundos animados",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/themes-and-layouts.md"
+      }
+    },
+    {
+      "id": 10,
+      "pt": {
+        "title": "Chat de IA no site e console /ai",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/site-ai-chat.md"
+      },
+      "en": {
+        "title": "AI chat on the site and the /ai console",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/site-ai-chat.md"
+      },
+      "es": {
+        "title": "Chat de IA no site e console /ai",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/site-ai-chat.md"
+      }
+    },
+    {
+      "id": 11,
+      "pt": {
+        "title": "Servidor MCP e suas ferramentas",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/mcp-server.md"
+      },
+      "en": {
+        "title": "MCP server and its tools",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/mcp-server.md"
+      },
+      "es": {
+        "title": "Servidor MCP e suas ferramentas",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/mcp-server.md"
+      }
+    },
+    {
+      "id": 12,
+      "pt": {
+        "title": "O pacote compartilhado @gitpagedocs/tools",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/tools-package.md"
+      },
+      "en": {
+        "title": "The shared @gitpagedocs/tools package",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/tools-package.md"
+      },
+      "es": {
+        "title": "O pacote compartilhado @gitpagedocs/tools",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/tools-package.md"
+      }
+    },
+    {
+      "id": 13,
+      "pt": {
+        "title": "Arquitetura do monorepo",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/architecture.md"
+      },
+      "en": {
+        "title": "Monorepo architecture",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/architecture.md"
+      },
+      "es": {
+        "title": "Arquitetura do monorepo",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/architecture.md"
+      }
+    },
+    {
+      "id": 14,
+      "pt": {
+        "title": "Desenvolvimento, testes e publicação de versões",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/development-and-release.md"
+      },
+      "en": {
+        "title": "Development, testing and release publishing",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/en/md/development-and-release.md"
+      },
+      "es": {
+        "title": "Desenvolvimento, testes e publicação de versões",
+        "pathClick": "gitpagedocs/docs/versions/1.0.0/pt/md/development-and-release.md"
+      }
+    }
+  ],
+  "menusHeaderSourceViewer": [],
+  "menusHeaderHtml": [],
+  "menusHeaderVideo": [],
+  "menusHeaderAudio": [],
+  "menusHeaderPdf": [],
+  "menusHeaderMmd": [],
+  "menusHeaderCode": [],
+  "menusHeaderDownloads": [],
+  "menusHeaderHome": [],
+  "menusHeaderLinks": [],
+  "hierarchyPage": {
+    "home": 0,
+    "md": 1,
+    "sourceViewer": 2,
+    "html": 3,
+    "video": 4,
+    "audio": 5,
+    "pdf": 6,
+    "mmd": 7,
+    "code": 8,
+    "downloads": 9,
+    "links": 10
+  },
+  "hierarchyMenu": {
+    "home": 0,
+    "md": 1,
+    "sourceViewer": 2,
+    "html": 3,
+    "video": 4,
+    "audio": 5,
+    "pdf": 6,
+    "mmd": 7,
+    "code": 8,
+    "downloads": 9,
+    "links": 10
+  }
+}
