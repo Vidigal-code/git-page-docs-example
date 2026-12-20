@@ -48,7 +48,7 @@ node --import tsx mcp/src/bin.ts
 
 In the checkout, the direct entry point is `mcp/src/bin.ts`, not `index.ts`.
 
-After `mcp start`, the terminal waits for JSON-RPC messages. Text typed on standard input is not treated as a chat command. The stdout channel is reserved for JSON-RPC. Startup failure messages go to stderr with the prefix `[gitpagedocs-mcp] failed to start:`, and the process exits with code 1.
+After `mcp start`, the terminal waits for JSON-RPC messages. Text typed on standard input is not treated as a chat command. The stdout channel is reserved for JSON-RPC. Startup failure messages go to stderr with the prefix `[gitpagedocs-mcp] failed to start:` (through the CLI, `Error:`), and the process exits with code 1.
 
 ## Configure the client
 
@@ -113,7 +113,7 @@ For Azure OpenAI, `AZURE_OPENAI_BASE_URL` is the full URL of the chat operation,
 When the provider requires a key and none is set, the tool fails with an error that names the variables:
 
 ```text
-PROVIDER_ERROR: No API key for <provedor>. Set OPENAI_API_KEY in the environment.
+PROVIDER_ERROR: No API key for <provider>. Set OPENAI_API_KEY in the environment.
 ```
 
 ### Choosing the provider and model
@@ -140,7 +140,7 @@ The model lists come from the catalog built into the package. They do not confir
 
 ### Call timeout
 
-A provider call that goes **300 seconds** without a response ends with an error:
+A provider call that goes **300 seconds** without the complete response ends with an error:
 
 ```text
 PROVIDER_ERROR: The AI provider did not answer within 300s. Raise GITPAGEDOCS_AI_TIMEOUT_MS for slow local models.
@@ -152,7 +152,7 @@ For slow local models, set `GITPAGEDOCS_AI_TIMEOUT_MS` in the server's environme
 
 In the tables, `?` marks an optional argument. Paths and contents are strings relative to the project root, and `recursive` is a boolean. Provider identifiers must come from the catalog.
 
-A successful call returns text. A failed call returns `isError: true` and text in the format `CODE: message`, for example `VALIDATION_ERROR: Path escapes the project root` or `REPOSITORY_ERROR: File not found`.
+A successful call returns text. A failed call returns `isError: true` and text in the format `CODE: message`, for example `VALIDATION_ERROR: Path escapes the project root` or `REPOSITORY_ERROR: File not found`. Invalid arguments come back as `MCP error -32602: …`.
 
 ### Project files
 
@@ -162,7 +162,7 @@ These tools are confined to the project root.
 | --- | --- | --- |
 | `list_files` | `path?, recursive?` | Lists files and folders. The default is the root, without recursion. Returns a JSON array, with folders ending in `/` (e.g.: `"src/"`). Repository internals do not appear. |
 | `read_file` | `path` | Reads a UTF-8 text file. |
-| `write_file` | `path, content` | Writes the whole file and creates any missing folders. Responds `Wrote <caminho>`. |
+| `write_file` | `path, content` | Writes the whole file and creates any missing folders. Responds `Wrote <path>`. |
 | `search_project` | `query, extension?` | Searches for a substring, case-insensitively. `extension` restricts the search to files ending with the given value (e.g.: `".ts"`). Returns a JSON array of `{file, line, text}`. A query made only of spaces is rejected. |
 
 Example response from `search_project` with `{"query":"ANSWER_TWICE","extension":".ts"}`:
@@ -184,7 +184,7 @@ Example response from `search_project` with `{"query":"ANSWER_TWICE","extension"
 
 | Tool | Arguments | Behavior |
 | --- | --- | --- |
-| `retrieve_context` | `query, maxChars?` | Returns the excerpts from the text files most relevant to the query, with path and line range. Does not call a provider. In addition to the text, returns structured content `{context, sources}`, in which each source has `path`, `startLine` and `endLine`. With no result, responds `No matching project text was found.` |
+| `retrieve_context` | `query, maxChars?` | Returns the excerpts from the text files most relevant to the query, with path and line range. Does not call a provider. In addition to the text, returns structured content `{context, sources}`, in which each source has `path`, `startLine` and `endLine`. If no term matches, returns the beginning of the files; with no readable text, responds `No matching project text was found.` |
 | `ask_project` | `question, provider?, model?` | Retrieves the relevant excerpts and sends them to the provider together with the question. The response ends with a `Sources:` section listing the sources used. |
 
 Retrieval happens entirely in memory:
@@ -237,9 +237,9 @@ Resources are read-only and use the `project://` scheme.
 | URI | Type | Content |
 | --- | --- | --- |
 | `project://structure` | `text/plain` | Recursive tree of the project, starting with `Project files:` |
-| `project://docs` | `text/markdown` | Collected Markdown documents, each with the header `### <caminho>` |
+| `project://docs` | `text/markdown` | Collected Markdown documents, each with the header `### <path>` |
 | `project://config` | `application/json` | `{sourcePath, config}`: the resolved Git Page Docs configuration and the file it came from |
-| `project://repository` | `text/plain` | The content of `package.json`, or empty when the file does not exist |
+| `project://repository` | `text/plain` | A `package.json:` line and the content of the file, empty when the file does not exist |
 | `project://readme` | `text/markdown` | `README.md` |
 | `project://ai/providers` | `application/json` | Provider catalog (`id`, `label`, `defaultModel`) |
 | `project://ai/models` | `application/json` | Catalog models per provider |
@@ -306,7 +306,7 @@ The content of these files is never returned or sent to a provider. A search for
 - Paths such as `../outside.txt` fail with `VALIDATION_ERROR: Path escapes the project root`.
 - Reads and listings reject symbolic links and junctions that point outside the root.
 - Before creating folders, writes validate the nearest existing parent. They also reject a symbolic link at the destination, even if it points to an internal file.
-- `update_documentation` performs these checks before contacting the provider.
+- `update_documentation` performs these checks before contacting the provider, except the ones for `.github/workflows/` and for a symbolic link at the destination, which are made only on writing.
 - Search skips linked files whose content cannot be read safely.
 
 These checks apply to links that already exist when the request is handled. They are not an operating system sandbox against another process swapping paths at the same time. Run the server only on trusted projects, with appropriate file permissions, and choose the content you want to expose.

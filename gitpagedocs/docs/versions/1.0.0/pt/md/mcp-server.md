@@ -48,7 +48,7 @@ node --import tsx mcp/src/bin.ts
 
 No checkout, o ponto de entrada direto é `mcp/src/bin.ts`, e não `index.ts`.
 
-Depois de `mcp start`, o terminal fica esperando mensagens JSON-RPC. Texto digitado na entrada padrão não é tratado como comando de chat. O canal stdout é reservado ao JSON-RPC. Mensagens de falha na inicialização vão para stderr com o prefixo `[gitpagedocs-mcp] failed to start:`, e o processo termina com código 1.
+Depois de `mcp start`, o terminal fica esperando mensagens JSON-RPC. Texto digitado na entrada padrão não é tratado como comando de chat. O canal stdout é reservado ao JSON-RPC. Mensagens de falha na inicialização vão para stderr com o prefixo `[gitpagedocs-mcp] failed to start:` (pelo CLI, `Error:`), e o processo termina com código 1.
 
 ## Configurar o cliente
 
@@ -140,7 +140,7 @@ As listas de modelos vêm do catálogo embutido no pacote. Elas não confirmam s
 
 ### Tempo limite das chamadas
 
-Uma chamada a provedor que fica **300 segundos** sem resposta termina com erro:
+Uma chamada a provedor que fica **300 segundos** sem a resposta completa termina com erro:
 
 ```text
 PROVIDER_ERROR: The AI provider did not answer within 300s. Raise GITPAGEDOCS_AI_TIMEOUT_MS for slow local models.
@@ -152,7 +152,7 @@ Para modelos locais lentos, defina `GITPAGEDOCS_AI_TIMEOUT_MS` no ambiente do se
 
 Nas tabelas, `?` marca um argumento opcional. Caminhos e conteúdos são strings relativas à raiz do projeto, e `recursive` é booleano. Os identificadores de provedor precisam vir do catálogo.
 
-Uma chamada bem-sucedida devolve texto. Uma chamada com falha devolve `isError: true` e um texto no formato `CÓDIGO: mensagem`, por exemplo `VALIDATION_ERROR: Path escapes the project root` ou `REPOSITORY_ERROR: File not found`.
+Uma chamada bem-sucedida devolve texto. Uma chamada com falha devolve `isError: true` e um texto no formato `CÓDIGO: mensagem`, por exemplo `VALIDATION_ERROR: Path escapes the project root` ou `REPOSITORY_ERROR: File not found`. Argumentos inválidos voltam como `MCP error -32602: …`.
 
 ### Arquivos do projeto
 
@@ -184,7 +184,7 @@ Exemplo de resposta de `search_project` com `{"query":"ANSWER_TWICE","extension"
 
 | Ferramenta | Argumentos | Comportamento |
 | --- | --- | --- |
-| `retrieve_context` | `query, maxChars?` | Devolve os trechos dos arquivos de texto mais relevantes para a consulta, com caminho e intervalo de linhas. Não chama provedor. Além do texto, devolve um conteúdo estruturado `{context, sources}`, em que cada fonte tem `path`, `startLine` e `endLine`. Sem resultado, responde `No matching project text was found.` |
+| `retrieve_context` | `query, maxChars?` | Devolve os trechos dos arquivos de texto mais relevantes para a consulta, com caminho e intervalo de linhas. Não chama provedor. Além do texto, devolve um conteúdo estruturado `{context, sources}`, em que cada fonte tem `path`, `startLine` e `endLine`. Se nenhum termo coincide, devolve o começo dos arquivos; sem texto legível, responde `No matching project text was found.` |
 | `ask_project` | `question, provider?, model?` | Recupera os trechos relevantes e os envia ao provedor junto com a pergunta. A resposta termina com uma seção `Sources:` que lista as fontes usadas. |
 
 A recuperação acontece toda em memória:
@@ -239,7 +239,7 @@ Os recursos são somente de leitura e usam o esquema `project://`.
 | `project://structure` | `text/plain` | Árvore recursiva do projeto, iniciada por `Project files:` |
 | `project://docs` | `text/markdown` | Documentos Markdown reunidos, cada um com o cabeçalho `### <caminho>` |
 | `project://config` | `application/json` | `{sourcePath, config}`: a configuração resolvida do Git Page Docs e o arquivo de onde veio |
-| `project://repository` | `text/plain` | O conteúdo de `package.json`, ou vazio quando o arquivo não existe |
+| `project://repository` | `text/plain` | Uma linha `package.json:` e o conteúdo do arquivo, vazio quando o arquivo não existe |
 | `project://readme` | `text/markdown` | `README.md` |
 | `project://ai/providers` | `application/json` | Catálogo de provedores (`id`, `label`, `defaultModel`) |
 | `project://ai/models` | `application/json` | Modelos do catálogo por provedor |
@@ -306,7 +306,7 @@ O conteúdo desses arquivos nunca é devolvido nem enviado a um provedor. Uma bu
 - Caminhos como `../outside.txt` falham com `VALIDATION_ERROR: Path escapes the project root`.
 - Leituras e listagens rejeitam links simbólicos e junções que apontam para fora da raiz.
 - Antes de criar pastas, as escritas validam o pai existente mais próximo. Elas também rejeitam um link simbólico no destino, mesmo que ele aponte para um arquivo interno.
-- `update_documentation` faz essas verificações antes de contatar o provedor.
+- `update_documentation` faz essas verificações antes de contatar o provedor, menos as de `.github/workflows/` e de link simbólico no destino, feitas só ao gravar.
 - A busca ignora arquivos ligados cujo conteúdo não pode ser lido com segurança.
 
 Essas verificações valem para os links que já existem quando a requisição é tratada. Elas não são um sandbox do sistema operacional contra outro processo que troque caminhos ao mesmo tempo. Rode o servidor apenas em projetos confiáveis, com permissões de arquivo adequadas, e escolha o conteúdo que quer expor.

@@ -6,7 +6,7 @@ Git Page Docs can ask an AI model to write a project's documentation. The result
 2. The model **writes** each page from the files the plan assigned to it, in the first language.
 3. The model **translates** each page into the other languages.
 
-This page explains which providers and models can be used, how the API key is obtained and protected, what is read and what is never sent to a model, the request limits, and how each stage works.
+This page explains which providers and models can be used, how the API key is obtained and protected, what is read and what is left out, the request limits, and how each stage works.
 
 ## Commands that document with AI
 
@@ -17,7 +17,7 @@ gitpagedocs document folder src/api  # documents a folder instead of the saved p
 gitpagedocs document --push          # writes and then publishes
 ```
 
-- `gitpagedocs ai` asks the questions one by one, saves the answers as project settings in `.gitpagedocsconfig` and then writes the documentation. At the end, it offers to publish. Without a terminal, it writes with the settings as they are.
+- `gitpagedocs ai` asks the questions one by one, saves the answers as project settings in `.gitpagedocsconfig` and then writes the documentation. Before it asks for the key, it offers to publish, if the repository is known. Without a terminal, it writes with the settings as they are.
 - `gitpagedocs document` writes with the saved settings and asks nothing about them. It only publishes with `--push`.
 - Scopes replace the saved paths for that run only:
   - `document repo` or `document:repo` documents the whole project (`.`);
@@ -25,7 +25,7 @@ gitpagedocs document --push          # writes and then publishes
   - `document folder <path>` or `document:folder <path>` documents a folder.
 
   In the terminal, when the path is missing, the CLI asks `File to document:` or `Folder to document:`. Without a terminal, the command stops and asks for `gitpagedocs document:<file|folder> <path>`.
-- The `gitpagedocs` command with no subcommand also writes with AI when the person chooses a provider and enters the key. With "No AI", or with an empty key, it writes the starter site.
+- The `gitpagedocs` command with no subcommand also writes with AI when the person chooses a provider and enters the key. With "No AI", or with an empty key and no environment variable of the provider, it writes the starter site.
 
 The questions of `gitpagedocs ai`, in order:
 
@@ -97,7 +97,7 @@ The key serves only the current run and **is never written**: not in `.gitpagedo
 
 ### How it is obtained
 
-- **With a person at the terminal:** the CLI asks for the key in a masked field, on every run of an AI command (`gitpagedocs`, `ai`, `document`, `chat`). The question is `<Provider> API key:`. When the provider's environment variable is set, the question ends with `(Enter uses <VARIABLE>)`, and Enter uses its value. An empty answer with no variable set receives the warning `A key is needed. It stays in memory and is never saved.`
+- **With a person at the terminal:** the CLI asks for the key in a masked field, on every run of an AI command (`gitpagedocs`, `ai`, `document`, `chat`). The question is `<Provider> API key:` (in `gitpagedocs`, `GitHub IA API-KEY (optional):`, which accepts an empty answer). When the provider's environment variable is set, the question ends with `(Enter uses <VARIABLE>)`, and Enter uses its value. An empty answer with no variable set receives the warning `A key is needed. It stays in memory and is never saved.`
 - **Without a terminal** (CI, pipe, `--no-interactive`): the CLI reads the key from the provider's first filled variable, in the order of the table above. With none, the command stops with the message: `<Provider> needs a key: set <VARIABLE> for this run.`
 - **Providers without a key**, such as Ollama, do not ask the question.
 
@@ -108,7 +108,7 @@ ANTHROPIC_API_KEY=... gitpagedocs document --no-interactive
 
 ### How it is protected
 
-- As soon as it is obtained, the key is sealed in memory with AES-256-GCM, under a random single-use key. It is decrypted only at the moment each request is built.
+- As soon as it is obtained, the key is sealed in memory with AES-256-GCM, under a random single-use key. It is decrypted only when each request is built and when it is removed from what goes to the log and to the screen.
 - The sealed object appears as `[redacted]` when converted to text, serialized to JSON or inspected. At the end, the key material is filled with zeros.
 - If the provider echoes the key in an error message, the value is replaced with `[redacted]` before the message is shown.
 - Every provider receives the key in a request header, never in the URL. Google Gemini receives it in `x-goog-api-key`.
@@ -122,7 +122,7 @@ The project's `paths` key lists what the model reads. Without it, the whole proj
 | --- | --- | --- |
 | Project folder or file | `src`, `README.md` | From disk, relative to the project folder |
 | GitHub repository, folder or file | `https://github.com/<owner>/<repo>/tree/<branch>/<folder>` | Through the GitHub API, without cloning |
-| Web page | any `http(s)://` address that is not GitHub | Downloaded once and converted to text |
+| Web page | any other `http(s)://` address, GitHub issues and wikis included | Downloaded once and converted to text |
 
 ```bash
 gitpagedocs config set project.paths src,https://github.com/owner/repo/tree/main/docs
@@ -158,7 +158,9 @@ The page must be text: `text/*` content, JSON, XML, JavaScript, YAML or Markdown
 
 Every request to a remote source identifies itself as `gitpagedocs-cli` and is abandoned after 30 seconds without a response.
 
-## Sources: what is never sent to a model
+## Sources: what is left out
+
+This applies to what the CLI finds when it walks a folder or a repository. A file named directly is refused only because it holds credentials or, in the project, because of its size.
 
 **Ignored folders:** `node_modules`, `.git`, `.next`, `.turbo`, `.cache`, `.venv`, `__pycache__`, `out`, `dist`, `build`, `coverage`, `prebuilt`, `vendor`, `test-results`, `playwright-report`, the documentation folder and the layouts folder.
 
@@ -184,7 +186,7 @@ The limits are in `config.ai` of `.gitpagedocsconfig`:
 
 | Key | Effect |
 | --- | --- |
-| `temperature` | Temperature sent to the model. If the provider rejects the temperature (a 400 error that mentions it), it stops being sent for the rest of the run |
+| `temperature` | Temperature sent to the model, except to recent Claude models such as `claude-opus-5-5`, which do not accept one. If the provider rejects the temperature (a 400 error that mentions it), it stops being sent for the rest of the run |
 | `timeout` | Milliseconds of silence a request may have. Each chunk received restarts the count. When the time runs out, the request is interrupted and may be resent |
 | `maxRetries` | How many times a request that failed for a transient reason is resent |
 | `contextChars` | Characters of sources a request carries |
@@ -208,7 +210,8 @@ A request is not resent when:
 
 - the provider asks for a wait longer than 120 seconds;
 - the person interrupted the request;
-- part of the response has already been shown on screen.
+- part of the response has already been shown on screen;
+- the provider says that repeating it is of no use (`x-should-retry: false`).
 
 A connection failure with a provider without a key, such as Ollama, appears in a line suggesting you check whether the program is running.
 
@@ -275,7 +278,7 @@ A page the model refuses to write is left out, mentioned in a note, and the othe
 
 ### The translations
 
-Each page is translated into each language other than the first (`pt` is Brazilian Portuguese; `br` and `pt-br` are equivalent). The translator keeps code blocks, inline code, commands, file names, addresses, identifiers and product names unchanged. It adds nothing and removes nothing.
+Each page is translated into each language other than the first (`pt` is Brazilian Portuguese; `br` and `pt-br` are equivalent). The translator keeps code blocks, inline code, commands, file names, addresses, identifiers and product names unchanged. Inside code, it only translates comments, placeholders and the text of diagrams. It adds nothing and removes nothing.
 
 A page that could not be translated remains in the main language for that language, and a note says so.
 
@@ -294,7 +297,7 @@ At the end, the CLI reports how many pages were written and in which languages, 
 
 ## Talking to the same model: `gitpagedocs chat`
 
-`chat` uses the same provider, the same model, the same sealed key and the same `config.ai` limits:
+`chat` uses the same provider, the same model, the same sealed key and the same `config.ai` limits, except `contextChars` and `concurrency`:
 
 ```bash
 gitpagedocs chat "what does this project do?"
@@ -302,4 +305,4 @@ git diff | gitpagedocs chat "review this diff"
 gitpagedocs chat --project "where is the API key read?"
 ```
 
-With no question and in a terminal, the command opens a conversation. The conversation commands are `/clear`, `/help` and `/exit`, and Ctrl+C interrupts a response. With `--project`, each question is sent with the closest excerpts from the text files in the current folder, and the sources used are printed. `--system` replaces the initial instructions given to the model.
+With no question and in a terminal, the command opens a conversation. The conversation commands are `/clear`, `/help` and `/exit`, and Ctrl+C interrupts a response. With `--project`, each question is sent with the closest excerpts from the text files in the current folder, the same ones `document` reads, and the sources used are printed. `--system` replaces the initial instructions given to the model.

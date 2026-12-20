@@ -18,10 +18,10 @@ Esta página também descreve a outra forma de distribuir o site: a pasta estát
 | Comando | O que faz |
 | --- | --- |
 | `gitpagedocs --push --owner <o> --repo <r> [--path <pasta>]` | Escreve o site e o publica sem perguntar se deve publicar. |
-| `gitpagedocs` (num terminal) | Depois de escrever o site, pergunta `GitHub Publish Path (optional):` e `GitHub Publish (optional):`. A resposta padrão é não publicar. |
+| `gitpagedocs` (num terminal) | Antes de escrever o site, e só com o repositório conhecido, pergunta `GitHub Publish Path (optional):` e `GitHub Publish (optional):`. A resposta padrão é não publicar. |
 | `gitpagedocs deploy` · `gitpagedocs pages` · `gitpagedocs pages deploy` | Publica a documentação que já existe. Se o projeto não tiver nenhuma, escreve antes o site inicial. |
 | `gitpagedocs document --push` | Escreve a documentação com IA e depois a publica. |
-| `gitpagedocs ai` | Configura e escreve a documentação com IA e, ao final, oferece a publicação. |
+| `gitpagedocs ai` | Configura e escreve a documentação com IA. Antes de escrever, oferece a publicação. |
 | `gitpagedocs pages actions` | Só configura o GitHub Pages para ser construído pelo GitHub Actions. Não escreve nem envia nada. |
 
 Exemplos:
@@ -62,10 +62,10 @@ flowchart TD
 A publicação precisa saber o dono (`owner`) e o nome (`repo`) do repositório no GitHub. A escolha segue esta ordem:
 
 1. **Linha de comando.** `--owner` e `--repo` têm prioridade.
-2. **Perguntas no terminal.** Se faltar algum dos dois, o CLI pergunta primeiro o dono e depois o repositório. Em `deploy` e `pages actions`, as perguntas são `GitHub owner:` e `GitHub repository:`. A resposta proposta vem do `origin` do clone, e Enter a aceita. Como a publicação não funciona sem repositório, uma resposta vazia é recusada com `A name is needed.`
+2. **Perguntas no terminal.** Se faltar algum dos dois, o CLI pergunta primeiro o dono e depois o repositório. Em `deploy` e `pages actions`, as perguntas são `GitHub owner:` e `GitHub repository:`. A resposta proposta vem do `origin` do clone, e Enter a aceita. Como a publicação não funciona sem repositório, uma resposta vazia é recusada com `A name is needed.` Já `ai` e `document --push` não perguntam: usam o `origin`.
 3. **Sem terminal.** Isso vale em CI, em pipes, com `--no-interactive`/`--yes`/`-y` ou com `config.interactive: false`. Nesses casos, `--push`, `deploy` e `pages` completam o que faltar a partir do `origin` do clone. Já o `gitpagedocs` sem `--push` não lê o clone: o site só fica ligado a um repositório se `--owner` e `--repo` forem informados.
 
-O `origin` só é aproveitado quando aponta para o GitHub. Os hosts aceitos são `github.com`, `www.github.com` e `ssh.github.com`, nas formas `https://github.com/dono/repo(.git)` e `git@github.com:dono/repo.git`.
+O `origin` só é aproveitado quando aponta para o GitHub. Os hosts aceitos são `github.com`, `www.github.com` e `ssh.github.com`, nas formas `https://github.com/dono/repo(.git)`, `ssh://git@github.com/dono/repo.git` e `git@github.com:dono/repo.git`.
 
 Os nomes aceitos têm apenas letras, números, `.`, `_` e `-`. Qualquer outro valor é recusado:
 
@@ -84,10 +84,10 @@ Publishing needs the GitHub owner and repository: pass "--owner <owner> --repo <
 O caminho é a pasta do endereço sob a qual a documentação é servida. Ele vem, nesta ordem:
 
 1. de `--path`;
-2. da chave `publishPath` do `.gitpagedocsconfig`;
-3. de uma pergunta no terminal, cuja resposta proposta é o valor configurado:
+2. num terminal, de uma pergunta, cuja resposta proposta é o valor configurado:
    - no `gitpagedocs`, a pergunta é `GitHub Publish Path (optional):`;
-   - em `deploy`, a pergunta é `Folder of the site to publish under ("/" is its root):`.
+   - em `deploy`, a pergunta é `Folder of the site to publish under ("/" is its root):`;
+3. sem terminal, da chave `publishPath` do `.gitpagedocsconfig`.
 
 Regras do caminho:
 
@@ -328,9 +328,9 @@ No checkout, o script `pnpm run gitpagedocs:home` executa o mesmo comando (`node
 ### O que acontece
 
 1. **A pasta de saída é esvaziada.** Se ela contiver arquivos que não sejam de uma geração anterior, reconhecida pelo `README.md` que começa com `# GitPageDocs Home`, a regra é esta:
-   - num terminal, o CLI pergunta se deve substituir tudo;
+   - num terminal, o CLI pergunta se deve substituir tudo, a menos que `config.overwrite` seja `true`;
    - sem terminal, o comando para, a menos que `config.overwrite` seja `true` (`gitpagedocs config set config.overwrite true`).
-2. **O site inicial é escrito** em `gitpagedocs/`, com os layouts oficiais.
+2. **O site inicial é escrito** em `gitpagedocs/`, com os layouts oficiais. Uma documentação que já existe fica no lugar.
 3. **O visualizador é construído** com `npx next build frontend`, com estas variáveis de ambiente:
    - `GITHUB_ACTIONS=true`;
    - `GITPAGEDOCS_REPOSITORY_SEARCH`, conforme `--search`;

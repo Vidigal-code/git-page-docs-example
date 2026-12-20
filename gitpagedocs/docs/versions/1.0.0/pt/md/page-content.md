@@ -18,11 +18,11 @@ Cada tipo de conteúdo tem uma **coleção de rotas** na configuração da vers�
 | `routesMmd` | Diagrama Mermaid | `mmd` |
 | `routesCode` | Código | `code` |
 | `routesDownloads` | Downloads | `downloads` |
-| `routesLinks` | Links | — |
-| `routesHome` | Capa | — |
+| `routesLinks` | Links | `links` |
+| `routesHome` | Capa | `home` |
 | `routesSourceViewer` | Visualizador de código-fonte | `sourceViewer` |
 
-Rotas de tipos diferentes que compartilham o mesmo `id` aparecem na **mesma página**. A ordem dos contêineres nessa página vem de `hierarchyPage`, escrito na rota Markdown; a ordem das seções do menu vem de `hierarchyMenu`:
+Rotas de tipos diferentes que compartilham o mesmo `id` aparecem na **mesma página**. A ordem dos contêineres nessa página vem de `hierarchyPage`, escrito em qualquer rota da página ou, para todas as páginas, na configuração da versão; a ordem das seções do menu vem de `hierarchyMenu`:
 
 ```json
 { "id": 5, "hierarchyPage": { "video": 0, "md": 1, "sourceViewer": 2, "html": 3, "audio": 4 } }
@@ -46,14 +46,14 @@ flowchart LR
 
 ### Título e descrição de cada rota
 
-Toda rota de conteúdo aceita `layout.title` e `layout.description`, cada um com `placement` (`outside` ou `inside` do contêiner) e `position` (`before` ou `after` do conteúdo):
+Toda rota de conteúdo, menos a capa e o visualizador de código, aceita `layout.title` e `layout.description`, cada um com `placement` (`outside` ou `inside` do contêiner) e `position` (`before` ou `after` do conteúdo):
 
 ```json
 { "id": 23, "layout": { "title": { "placement": "outside", "position": "before" }, "description": { "placement": "inside", "position": "after" } } }
 ```
 
 - No Markdown, o título e a descrição configurados ficam sempre fora do documento renderizado; a posição antes/depois é respeitada. Os títulos escritos dentro do Markdown continuam sendo do documento.
-- HTML, vídeo, áudio e PDF aceitam as duas posições.
+- HTML, vídeo, áudio, PDF, Mermaid, código, downloads e links aceitam as duas posições.
 - `titleIsVisible`, `descriptionIsVisible`, alinhamento e estilos continuam valendo. Sem `layout`, a apresentação não muda.
 - Valores compartilhados podem ficar em `routeDefaults`; um `layout` explícito na rota substitui o objeto inteiro de `routeDefaults`.
 
@@ -62,7 +62,7 @@ Toda rota de conteúdo aceita `layout.title` e `layout.description`, cada um com
 As rotas de `routesMd` indicam um arquivo `.md` por idioma em `path`:
 
 ```json
-{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/authorized-routes.md", "pt": "gitpagedocs/docs/versions/0.0.22/pt/authorized-routes.md", "es": "gitpagedocs/docs/versions/0.0.22/es/authorized-routes.md" } }
+{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/md/authorized-routes.md", "pt": "gitpagedocs/docs/versions/0.0.22/pt/md/authorized-routes.md", "es": "gitpagedocs/docs/versions/0.0.22/es/md/authorized-routes.md" } }
 ```
 
 O que o contêiner Markdown oferece:
@@ -71,8 +71,8 @@ O que o contêiner Markdown oferece:
 - **Realce de sintaxe**: blocos cercados com uma linguagem suportada, como `json`, usam Shiki, com cores que acompanham o tema ativo. Blocos sem linguagem, com linguagem não suportada ou muito grandes ficam em texto simples.
 - **Diagramas**: blocos cercados marcados `mermaid` (ou `mmd`) viram diagramas; veja [Mermaid](#diagramas-mermaid).
 - **Copiar e baixar**: ao lado do botão de tela cheia, um botão copia o texto `.md` original e outro o baixa como `<arquivo>.md`, no idioma que está sendo lido. Os rótulos vêm de `gitpagedocs/langs/<lang>.json`: `mdCopyLabel`, `mdCopiedLabel`, `mdCopyErrorLabel`, `mdDownloadLabel`.
-- **Tela cheia**: `?mdfull=<lang>&file=<caminho do .md>`, por exemplo `?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/getting-started.md`.
-- **Âncoras**: `#id-do-título` rola até um título. A âncora é o título em minúsculas, com espaços trocados por `-` (`#prerequisites` para `## Prerequisites`).
+- **Tela cheia**: `?mdfull=<lang>&file=<caminho do .md>`, por exemplo `?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/md/getting-started.md`.
+- **Âncoras**: `#id-do-título` rola até um título. A âncora é o título em minúsculas, sem pontuação e com espaços trocados por `-` (`#prerequisites` para `## Prerequisites`).
 - **Contraste**: texto, links, texto atenuado e código inline mantêm contraste de pelo menos 4.5:1 nos 254 temas.
 
 Markdown não incorpora vídeos: um vídeo só é tocado por um contêiner de vídeo.
@@ -148,7 +148,7 @@ As rotas de `routesVideo` definem `video.videoType` (`youtube`, `vimeo`, `mp4`, 
 
 - Tela cheia: `?videofull=<lang>&id=<id da rota>` ou `?videofull=<lang>&slug=<id do vídeo>`.
 - `"muted": true` dentro de `video` faz o vídeo começar sem som (YouTube `mute=1`, Vimeo `muted=1`, nativo `muted`) e o deixa fora da regra de reprodução exclusiva, para que rode enquanto o rádio ou um áudio explica a imagem.
-- Uma rota pode ter `authorization`: as rotas `id=8` a `id=10` do scaffold exigem login (`requireExternalAuth`) e ficam fora do menu até o visitante entrar; a rota `id=11`, sem `authorization`, fica sempre visível.
+- Uma rota pode ter `authorization`: as rotas `id=8` a `id=10` do exemplo oficial exigem login (`requireExternalAuth`) e ficam fora do menu até o visitante entrar; a rota `id=11`, sem `authorization`, fica sempre visível.
 
 ## Áudio
 
@@ -158,7 +158,7 @@ Um áudio inline legado associado a uma rota Markdown não vira um bloco extra e
 
 ### Arquivos de mídia locais
 
-Na execução e no build do Next.js, os PDFs e os arquivos nativos de áudio e vídeo suportados que estão dentro de `gitpagedocs/` são copiados para os recursos públicos, respeitando o subcaminho do Pages. Arquivos fora dessa pasta precisam já estar em `frontend/public/` ou disponíveis por HTTP(S). Rotas de um repositório remoto resolvem a mídia nativa pelo endereço raw do repositório.
+Na execução e no build do Next.js, os PDFs e os arquivos nativos de áudio e vídeo suportados que estão dentro de `gitpagedocs/`, e tudo o que está em pastas `downloads` e `home`, são copiados para os recursos públicos, respeitando o subcaminho do Pages. Arquivos fora dessa pasta precisam já estar em `frontend/public/` ou disponíveis por HTTP(S). Rotas de um repositório remoto resolvem a mídia nativa pelo endereço raw do repositório.
 
 ### Reprodução exclusiva
 
@@ -193,7 +193,7 @@ As rotas de `routesPdf` indicam `pdf.pathPdf` por idioma; `menusHeaderPdf` usa `
 - Pré-visualização, download e nova aba exigem permissão CORS para arquivos externos. Abrir em nova aba não navega até a URL raw do repositório.
 - Com a pré-visualização desligada, a primeira ação de download ou nova aba carrega o PDF; os bytes ficam em cache. Erros de arquivo, de rede e pop-ups bloqueados são informados, sem cair silenciosamente na URL raw.
 - Os ícones das ações são independentes: `site.icons.pdfDownload` (padrão `LuDownload`) e `site.icons.pdfOpenInNewTab` (padrão `LuExternalLink`).
-- O CLI inclui o PDF real do guia do projeto em cada versão gerada, em `en/gitpagedocs-project-guide.pdf`; a rota de exemplo aponta os três idiomas para ele.
+- O CLI inclui o PDF real do guia do projeto em cada versão gerada, em `en/pdfs/gitpagedocs-project-guide.pdf`; a rota de exemplo aponta os três idiomas para ele.
 
 ## Diagramas Mermaid
 
@@ -282,7 +282,7 @@ Uma rota de `routesCode` abre um pequeno ambiente de desenvolvimento: o programa
 
 | Chave da rota | O que faz |
 | --- | --- |
-| `path` | Arquivo-fonte (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.ts`, `.js`, `.go`, `.c`) ou configuração (`.json`, `.xml`, `.config.js`, `.config.ts`, `.txt`, `.ini`) |
+| `path` | Arquivo-fonte (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.cc`, `.cxx`, `.hpp`, `.ts`, `.js`, `.mjs`, `.go`, `.c`, `.h`) ou configuração (`.json`, `.xml`, `.config.js`, `.config.mjs`, `.config.ts`, `.txt`, `.ini`) |
 | `editable` | `true` deixa o leitor alterar o programa, a entrada e a saída esperada; nada é salvo |
 | `runner.url` | Serviço que executa os programas (HTTPS, ou HTTP em `localhost`) |
 | `runner.timeoutMs` | Tempo máximo de uma execução, de 1000 a 60000 (padrão 10000) |
@@ -298,13 +298,13 @@ O arquivo de configuração acrescenta entrada, saída esperada e passos:
 
 - `file` indica o arquivo-fonte (a extensão define a linguagem); `source` e `language` escrevem o programa dentro da configuração.
 - `debug.steps` tem uma entrada por parada: `line`, `variables`, `stack`, `output` e `note`. `debug.breakpoints` são as linhas de parada iniciais.
-- JavaScript roda no navegador, em um worker encerrado após o tempo permitido, com `input`, `readLine()` e um `console` que imprime no painel Saída. As demais linguagens rodam no serviço de `runner.url`, que recebe e responde no formato do motor de execução Piston:
+- JavaScript roda no navegador, em um worker encerrado após o tempo permitido, com `input`, `readLine()` e um `console` que imprime no painel Saída. As demais linguagens, e também o JavaScript quando há `runner.url`, rodam no serviço de `runner.url`, que recebe e responde no formato do motor de execução Piston:
 
 ```json
 { "language": "python", "version": "*", "files": [{ "name": "code-sum.py", "content": "print(6)" }], "stdin": "3\n" }
 ```
 
-Sem serviço, essas linguagens mostram o programa, a saída esperada e os passos. A página `/code-studio` do visualizador monta um exemplo do zero e baixa a configuração (`code-<linguagem>.json`) para salvar em `gitpagedocs/docs/versions/<versão>/<idioma>/code/`.
+Sem serviço, essas linguagens mostram o programa, a saída esperada e os passos. A página `/code-studio`, que só existe no modo de busca do visualizador, monta um exemplo do zero e baixa a configuração (`code-<linguagem>.json`) para salvar em `gitpagedocs/docs/versions/<versão>/<idioma>/code/`.
 
 ## Downloads
 
@@ -335,7 +335,7 @@ O arquivo indicado em `path` descreve as colunas, o botão comum e os itens; um 
     { "title": "From another site", "url": "https://example.com/files/manual.rar" } ] }
 ```
 
-Um item usa `file` (arquivo local, com `fileName` opcional para o nome salvo) ou `url` (arquivo em outro site). A mesma configuração pode ser escrita em XML (`<downloads columns="2">` com elementos `<button>` e `<item>`), em módulo `.ts` com `export default`, ou em `.txt`/`.ini`.
+Um item usa `file` (arquivo local, com `fileName` opcional para o nome salvo) ou `url` (arquivo em outro site). A mesma configuração pode ser escrita em XML (`<downloads columns="2">` com elementos `<button>` e `<item>`), em módulo `.config.js`, `.config.mjs` ou `.config.ts` com `export default`, ou em `.txt`/`.ini`.
 
 ## Links
 
@@ -368,7 +368,7 @@ Um visualizador no estilo do GitHub pode aparecer dentro da documentação por m
 { "id": 7, "sourceViewer": true, "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main" }
 ```
 
-No scaffold, é a rota `id=7`. O visualizador também existe como rota própria do site, `/source-viewer/<owner>/<repo>/tree/<branch>/<caminho>`, com um botão de voltar (chave `sourceViewerBackLabel` do `langmenu`) que retorna à raiz do site mantendo o tema. As prévias de Markdown dentro dele desenham diagramas Mermaid.
+No scaffold, é a rota `id=7`. No modo de busca, o visualizador também existe como rota própria do site, `/source-viewer/<owner>/<repo>/tree/<branch>/<caminho>`, com um botão de voltar (chave `sourceViewerBackLabel` do `langmenu`) que retorna à raiz do site mantendo o tema. As prévias de Markdown dentro dele desenham diagramas Mermaid.
 
 ## Configuração em texto e em vários arquivos
 
@@ -418,7 +418,7 @@ Depois, crie uma entrada de menu com `"pathClick": "page:39"` em cada idioma.
 
 - `pages[].id` é um inteiro que não pode coincidir com o id de uma rota existente; se coincidir, a página é ignorada e a rota é preservada.
 - `blocks[].id` é uma string não vazia, única na página. Dois blocos podem usar o mesmo `routeId`.
-- `type` é exatamente `md`, `html`, `video`, `audio` ou `pdf`; `routeId` escolhe uma rota da coleção desse tipo.
+- `type` é exatamente `md`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home` ou `links`; `routeId` escolhe uma rota da coleção desse tipo.
 - A ordem do array é a ordem de exibição, independente de `hierarchyPage`.
 - Cada bloco usa as opções da sua rota (origem, tradução, dimensões, ações de PDF, controles de mídia, autorização). Para opções diferentes no mesmo arquivo, defina duas rotas com o mesmo caminho e ids diferentes.
 - O `pages` da versão substitui o array raiz; `[]` limpa a lista. Definições inválidas e referências inexistentes são ignoradas sem impedir as outras páginas; ids duplicados preservam a primeira entrada válida.

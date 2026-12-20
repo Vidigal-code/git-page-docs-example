@@ -15,7 +15,7 @@ flowchart LR
   Leitor[Leitor] --> Gaveta[Gaveta de chat]
   Leitor --> Console["Console /ai"]
   Gaveta --> Escolha{site.aiChatServer?}
-  Console --> Escolha
+  Console -- sem aiChatServer --> Cofre
   Escolha -- não --> Cofre["Cofre cifrado<br/>(senha local)"]
   Cofre -- chave decifrada por requisição --> Provedor[Provedor de IA]
   Escolha -- sim --> Servidor["Seu servidor<br/>(JWT)"]
@@ -90,7 +90,7 @@ Os **nomes** dos provedores salvos ficam em claro. Os valores das chaves, não.
 | `true` (padrão) | Na memória da página | Ao fim do tempo ocioso, ao recarregar ou ao fechar a página |
 | `false` | No `sessionStorage` da aba, na chave `gitpagedocs:vault` | Quando a aba ou o navegador é fechado |
 
-Versões anteriores gravavam o cofre em `localStorage`. Esse registro antigo é removido quando o chat é aberto.
+Versões anteriores gravavam o cofre em `localStorage`. Esse registro antigo só é removido com `aiChatEraseOnLock: false`, quando o chat é aberto.
 
 **Esqueceu a senha?** O botão **Reset password**, abaixo do botão da senha, apaga o cofre inteiro: chaves, conversas e verificador da senha. Depois disso, o leitor cria uma senha nova. No console `/ai`, o mesmo papel cabe ao link *Forgot password? Reset (erases saved keys)*.
 
@@ -175,14 +175,16 @@ O modal tem dois botões. Um mantém a sessão. O outro encerra a sessão na hor
 
 ## Erros e novas tentativas
 
+Esta seção vale para a gaveta. O console `/ai` tenta uma só vez e mostra o erro em inglês.
+
 **Falhas transitórias.** Os códigos HTTP `408`, `425`, `429`, `500`, `502`, `503` e `504` levam a até 3 tentativas no total, com espera de 600 ms e depois 1,2 s. Só uma tentativa que falhou por inteiro é repetida: se parte da resposta já chegou ao leitor, não há nova tentativa, para não duplicar o texto.
 
 **Mensagens de erro.** O erro final aparece na própria resposta como uma frase comum, nunca como um código entre colchetes. A frase vem de `langmenu`:
 
 | Situação | Chave |
 | --- | --- |
-| Falha de rede ou CORS | `aiChatErrorNetwork` |
-| 401 ou 403, ou cofre trancado sem chave para o provedor | `aiChatError401` |
+| Falha de rede ou CORS | `aiChatErrorNetwork`; com `aiChatServer`, `aiChatServerErrorNetwork` |
+| 401 ou 403, ou cofre trancado sem chave para o provedor | `aiChatError401`; com `aiChatServer`, `aiChatServerError401` |
 | 429 | `aiChatError429` |
 | 500 ou mais | `aiChatError500` |
 | Outros erros | `aiChatErrorGeneric` |
@@ -193,9 +195,9 @@ Toda mensagem de erro termina com `aiChatRetryHint`, que por padrão é *Try aga
 
 ## O console `/ai`
 
-O console é uma página simples, com o tema do site, para configurar o acesso e conversar direto com o provedor.
+O console é uma página simples, na paleta padrão do visualizador, para configurar o acesso e conversar direto com o provedor.
 
-**Desbloqueio.** Na primeira visita, o console pede *Create a local password to encrypt your API keys.*. Nas seguintes, pede *Enter your local password to unlock.*.
+**Desbloqueio.** Na primeira visita, o console pede *Create a local password to encrypt your API keys.*. Nas seguintes, com `aiChatEraseOnLock: false`, pede *Enter your local password to unlock.*.
 
 **Depois de desbloqueado**, o console mostra:
 
@@ -222,9 +224,9 @@ Com `site.aiChatServer`, o chat conversa com o seu servidor em vez do provedor d
 
 | Chave | Efeito |
 | --- | --- |
-| `url` | Endereço base do servidor. O chat envia para `<url>/chat/completions`. Precisa ser `https`, ou `http` em `localhost` |
+| `url` | Endereço base do servidor. O chat envia para `<url>/chat/completions`. Precisa ser `https`, ou `http` em `localhost`, `127.0.0.1` ou `[::1]` |
 | `model` | Nome do modelo enviado ao servidor (padrão `default`). O servidor pode ignorá-lo |
-| `loginUrl` | Página de login do leitor, exibida quando o servidor responde 401 |
+| `loginUrl` | Página de login do leitor, exibida quando falta o token ou o servidor responde 401 ou 403 |
 | `tokenEndpoint` | Endereço que responde `{ "token": "<JWT>" }` a partir do cookie de sessão. O token é lido a cada pergunta, enviado como `Authorization: Bearer` e nunca guardado |
 | `tokenStorageKey` | Chave de `sessionStorage` ou `localStorage` onde o seu login guarda o JWT. Qualquer script da página consegue lê-la, então use apenas quando um cookie não for possível |
 
@@ -245,7 +247,7 @@ Com `site.aiChatServer`, o chat conversa com o seu servidor em vez do provedor d
 
 ### Regras de segurança do visualizador
 
-- O servidor configurado num **repositório visitado** é ignorado. Só vale a configuração do próprio site publicado.
+- O servidor configurado num **repositório visitado** é ignorado. Ali valem os padrões e a chave do leitor.
 - As páginas HTML embutidas de um repositório visitado rodam isoladas do site, sem acesso ao seu armazenamento nem à sessão do leitor.
 - As páginas HTML do repositório a partir do qual o site foi construído são do próprio site e não são isoladas. O site as lê no commit em que foi construído.
 - Uma configuração inválida é informada no chat, que nunca volta a pedir uma chave ao leitor.

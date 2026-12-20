@@ -65,7 +65,7 @@ A configuração principal é procurada nesta ordem, e o primeiro arquivo encont
 | Arquivo | Como é lido |
 | --- | --- |
 | `config.json` | JSON |
-| `config.js` | O literal de `export default` (ou `module.exports`), lido como dado |
+| `config.js` | O literal de `export default`, lido como dado |
 | `config.ts` | O literal de `export default`, lido como dado |
 | `config.xml` | Elementos XML como chaves |
 | `config.txt` | Linhas `caminho.da.chave = valor` |
@@ -73,7 +73,7 @@ A configuração principal é procurada nesta ordem, e o primeiro arquivo encont
 
 O CLI sempre escreve `config.json`; os outros formatos são lidos, mas nunca reescritos por ele.
 
-Nenhum script é executado. De um `.js`, `.mjs` ou `.ts` só se lê o literal atribuído a `export default`, que pode vir direto, envolvido numa chamada de função auxiliar ou através de uma constante:
+Nenhum script é executado, a não ser no build do site, que executa o `config.js` ou o `config.ts` principal. De um `.js`, `.mjs` ou `.ts` só se lê o literal atribuído a `export default`, que pode vir direto, envolvido numa chamada de função auxiliar ou através de uma constante:
 
 ```ts
 const config = defineConfig({
@@ -168,7 +168,7 @@ A tabela mostra os valores que o CLI escreve num site novo.
 | `focusMode` | `enabled`, `copyEnabled`, `downloadEnabled`, `sectionNavigationEnabled`, `documentNavigationEnabled`, todos `true` | Modo foco |
 | `nestedMenusEnabled` | `true` | Menus aninhados ou planos |
 | `routeGuide` | `true` | Trilha de navegação (*breadcrumbs*) |
-| `routeGuideBrandPositionDefault` / `routeGuideBrandContainerTopDefault` | `"center"` / `false` | Posição da marca na trilha |
+| `routeGuideBrandPositionDefault` / `routeGuideBrandContainerTopDefault` | `"center"` / `false` | Posição do índice de títulos; com `true` no segundo, ele fica acima do conteúdo |
 | `pdf` | `enabled`, `previewEnabled`, `downloadEnabled`, `openInNewTabEnabled`, todos `true` | Ações de PDF |
 | `accessibility` | `{ enabled: true, narration: { enabled: true, defaultRate: 1, defaultVolume: 1 } }` | Narração nativa |
 | `footerEnabled`, `footerLinkName`, `footerLinkUrl`, `footerDateMode`, `footerDateCustom` | `true`, `"GitPageDocs"`, link, `"browser"`, `""` | Rodapé |
@@ -204,7 +204,7 @@ Com `reactIcon: false`, o controle mostra o texto traduzido ou a imagem configur
 
 ### `versionControl`: as versões
 
-`versionControl.updateDateFormat` diz, para cada idioma, como mostrar a data de uma versão. Os tokens aceitos são `yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `HH`, `H`, `mm` e `ss`; texto entre aspas é copiado como está.
+`versionControl.updateDateFormat` diz, para cada idioma, como mostrar a data de uma versão. Os tokens aceitos são `yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `HH`, `H`, `mm` e `ss`; texto entre aspas simples é copiado como está.
 
 Cada item de `versionControl.versions` descreve uma versão:
 
@@ -270,7 +270,7 @@ O `pathClick` aceita três formas:
 
 - o caminho de um arquivo;
 - `page:<id>`, que abre a página de uma rota;
-- `url:<endereço>`, que abre um endereço.
+- `url:<endereço>`, que abre a página da rota HTML que tem esse `url`.
 
 Um item de menu pode ter `submenus`, sem limite de profundidade.
 
@@ -317,7 +317,7 @@ Os textos da interface não ficam no `config.json`. Eles ficam num arquivo por i
 { "site": { "languages": { "en": true, "pt": true, "es": false } } }
 ```
 
-Cada idioma pode também indicar o seu arquivo, com a forma `{ "enabled": true, "path": "..." }`. Sem caminho, o arquivo é `langs/<idioma>.json`. Um arquivo de idioma pode terminar em `.json`, `.js`, `.mjs` ou `.ts`, e deve estar dentro do repositório.
+Cada idioma pode também indicar o seu arquivo, com a forma `{ "enabled": true, "path": "..." }`. Sem caminho, o arquivo é `langs/<idioma>.json`. Um arquivo de idioma pode terminar em `.json`, `.js`, `.mjs`, `.ts`, `.xml`, `.txt` ou `.ini`, e deve estar dentro do repositório.
 
 Um idioma desligado some do seletor, e os seus textos não são carregados, mesmo que existam páginas nele.
 
@@ -394,10 +394,10 @@ flowchart TD
 Numa configuração no formato atual, tudo o que está no arquivo fica, inclusive os ajustes que você retirou. Só mudam:
 
 - os nomes (`name`, `headerName`, `footerLinkName`) e os links (`projectLink`, `footerLinkUrl`, `rendering`), e apenas quando continuam como uma geração anterior os escreveu: um valor que você editou à mão é mantido;
-- a origem dos layouts (`layoutsConfigPathOfficial`, `layoutsConfigPath`, `layoutsConfigPathTemplates`), quando a execução escolhe os layouts;
+- a origem dos layouts (`layoutsConfigPathOfficial`, `layoutsConfigPath`, `layoutsConfigPathTemplates`), quando a execução escolhe os layouts, e os endereços dos layouts oficiais (`layoutsConfigPathOfficialUrl`, `layoutsConfigPathTemplatesOfficial`), se você não os mudou;
 - os idiomas e `defaultLanguage`, quando a execução escreve a documentação com IA.
 
-Os textos de `langs/`, o ícone e os layouts ficam como estão. Os arquivos que faltam são criados.
+Os textos de `langs/`, o ícone e os layouts ficam como estão. Os arquivos que faltam são criados, menos os de uma pasta de layouts que já tem o seu `config.json`.
 
 Uma lista de versões guardada em outro arquivo, que o `config.json` estende, permanece nesse arquivo.
 
@@ -424,7 +424,7 @@ Os idiomas e as versões são tratados assim:
 
 - Os idiomas em que as páginas foram escritas ficam ligados, nessa ordem. Os outros idiomas que o CLI conhece ficam registrados, mas desligados, e os idiomas que você registrou ficam como estão.
 - O site abre no idioma principal da documentação, a não ser que você tenha escolhido outro idioma em que ela também foi escrita.
-- As versões anteriores do projeto que o site ainda consegue mostrar continuam listadas depois da nova.
+- As versões anteriores do projeto que o site ainda consegue mostrar continuam listadas depois da nova, se `config.versionControl` estiver ligado, que é o padrão. Com ele desligado, são removidas.
 - Numa entrada de versão reescrita, o que você acrescentou fica. Só `path`, `updateDate` e os links não alterados são atualizados.
 
 Antes de substituir qualquer coisa, a execução calcula o que se perde:

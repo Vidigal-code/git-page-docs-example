@@ -31,7 +31,7 @@ git-page-docs/
 | `cli/` | `@gitpagedocs/cli`, bin `gitpagedocs` | Interactive CLI (`commander` + `@clack/prompts`). Writes the site to `gitpagedocs/`, documents a project with AI, publishes with GitHub Pages and starts the MCP server. |
 | `mcp/` | `@gitpagedocs/mcp` | MCP server (SDK 1.32) with 22 tools and 7 resources. All tools delegate to `tools/`. |
 | `tools/` | `@gitpagedocs/tools` | Shared core: AI system with 14 providers, session-only secrets, encrypted browser vault, secret redaction, caches, configuration loader, file system and documentation services. |
-| `gitpagedocs/` | — | The user-facing contract: `config.{json,js,ts}` and `docs/versions/**`. No refactoring may break it. |
+| `gitpagedocs/` | — | The user-facing contract: `config.{json,js,ts,xml,txt,ini}` and `docs/versions/**`. No refactoring may break it. |
 
 The division of work follows a simple rule:
 
@@ -69,7 +69,7 @@ Each package declares its own minimum Node.js version:
 | `frontend/` | `>=20.9.0` |
 | `mcp/` and `tools/` | 20 or newer |
 
-The packages refer to one another through the `workspace:*` protocol:
+The root and `frontend/` refer to the packages through the `workspace:*` protocol:
 
 ```json
 { "dependencies": { "@gitpagedocs/tools": "workspace:*" } }
@@ -85,7 +85,7 @@ At the root, `pnpm.overrides` pins versions of transitive dependencies:
 
 ## Turborepo tasks
 
-`turbo.json` defines four tasks:
+`turbo.json` defines five tasks:
 
 ```json
 {
@@ -106,7 +106,7 @@ What each one does:
 - **`lint`** and **`typecheck`** do not depend on other tasks.
 - **`dev`** never uses the cache and is a persistent process.
 
-The root exposes these tasks through the `turbo:build`, `turbo:lint`, `turbo:typecheck` and `turbo:test` scripts, which run `turbo run <task>`. The scripts without the `turbo:` prefix, such as `build`, `typecheck` and `test`, do the same work directly from the root. The "Development, testing and releasing versions" page describes each script.
+The root exposes these tasks through the `turbo:build`, `turbo:lint`, `turbo:typecheck` and `turbo:test` scripts, which run `turbo run <task>`. The scripts without the `turbo:` prefix, such as `build`, `typecheck` and `test`, do the work from the root. Today `turbo:build` and `turbo:test` run nothing, because no package has those scripts. The "Development, testing and releasing versions" page describes each script.
 
 ## Shared TypeScript configuration
 
@@ -198,7 +198,7 @@ process.exitCode = await main(process.argv.slice(2));
 
 - `cli/src/program.ts` declares all commands and options. It is the official inventory: a unit test keeps the documented list identical to it.
 - `cli/src/run.ts` runs a command and converts the result into an exit code: `0` completed, `1` error, `130` cancelled by the user.
-- `cli/src/flows/` produces the report lines the user reads in the terminal.
+- `cli/src/flows/` holds the steps the commands share.
 - `cli/src/publish/` handles publishing: workflow, commit, push and Pages configuration.
 - `cli/src/commands/home.ts` generates the standalone `--home` distribution.
 
@@ -274,19 +274,20 @@ The code follows Feature-Sliced Design:
 
 ```text
 frontend/src/
-|-- app/          # App Router: [[...repo]], /ai, /introduction-guide, /source-viewer, layout, not-found
-|-- page-slices/  # page compositions: docs-route, introduction-guide, source-viewer
+|-- app/          # App Router: [[...repo]], /ai, /code-studio, /introduction-guide, /source-viewer, layout, not-found
+|-- page-slices/  # page compositions: code-studio, docs-route, introduction-guide, source-viewer
+|-- processes/    # docs-loading, docs-routing, site-metadata, ai-chat-settings
 |-- widgets/      # docs-shell, ai-chat-drawer, repository-source-browser, search-shell-*, not-found-shell
 |-- features/     # ask-ai, ai-console, audio-player, video-playback, docs-access, selectors, …
 |-- entities/     # docs (config/content/embed/layouts/theme), source-viewer
 `-- shared/       # ui, lib, config, api
 ```
 
-The root `eslint.config.mjs` enforces the direction of imports:
+The root `eslint.config.mjs` checks, with warnings only, the direction of imports:
 
 ```mermaid
 flowchart LR
-  app --> page-slices --> widgets --> features --> entities --> shared
+  app --> page-slices --> processes --> widgets --> features --> entities --> shared
 ```
 
 Loading a documentation route is handled in `src/processes/docs-loading/load-docs-route-data.ts`. The `loadDocsRouteData` function does the following:
@@ -298,12 +299,12 @@ Loading a documentation route is handled in `src/processes/docs-loading/load-doc
 The `entities/docs` entity handles loading remote configurations, theme resolution, Markdown, pagination and version links. The configuration loader (`src/entities/docs/api/io/config-loader.ts`) looks for the formats in this order:
 
 ```ts
-CONFIG_EXTENSIONS = [".json", ".js", ".ts"]  // base gitpagedocs/config
+CONFIG_EXTENSIONS = [".json", ".js", ".ts", ".xml", ".txt", ".ini"]  // base gitpagedocs/config
 ```
 
 ## From the CLI to the viewer: the data flow
 
-The CLI **writes only data**: `config.json`, `langs/`, `docs/` and `icon.svg`. It never generates `index.html` or `index.js`. All presentation belongs to the viewer, which reads the `gitpagedocs/` folder as a contract.
+The CLI **writes only data**: `config.json`, `langs/`, `docs/` and `icon.svg`. Except with `--home`, it never generates `index.html` or `index.js`. All presentation belongs to the viewer, which reads the `gitpagedocs/` folder as a contract.
 
 ```mermaid
 sequenceDiagram
@@ -321,7 +322,7 @@ sequenceDiagram
   P->>B: pnpm run build (or the Pages workflow)
   B->>D: reads the configuration and copies media and PDFs to the public assets
   B-->>V: static export in frontend/out/ (GITHUB_ACTIONS=true)
-  V->>D: loads config.{json,js,ts}, languages and version
+  V->>D: loads config.{json,js,ts,xml,txt,ini}, languages and version
   V->>T: expands the compact format (config-format)
   V-->>P: documentation page
 ```
@@ -342,7 +343,7 @@ node cli/index.mjs --no-interactive   # generates gitpagedocs/
 next build frontend
 ```
 
-During dev and build, Next.js copies the PDFs and the native audio and video files in `gitpagedocs/` to the public assets. This copy respects the Pages subpath.
+During dev and build, Next.js copies the PDFs and the native audio and video files in `gitpagedocs/`, and everything in `downloads` and `home` folders, to the public assets. This copy respects the Pages subpath.
 
 With `GITHUB_ACTIONS=true`, the build turns on `output: "export"` and writes `frontend/out/` with the repository's base path. `GITHUB_REPOSITORY` and `GITHUB_SHA` tell the site which repository and which commit it was built from.
 
@@ -354,7 +355,7 @@ The viewer loads the configuration and makes three adjustments:
 - expands `site.icons` and `routeDefaults` from the compact format;
 - builds the requested route.
 
-The old flat keys still work. A `/{owner}/{repo}/` route loads another repository's `gitpagedocs/` folder over the network.
+The old flat icon keys are refused with an error screen. A `/{owner}/{repo}/` route loads another repository's `gitpagedocs/` folder over the network.
 
 ### 4. Publishing brings both ends together
 
@@ -394,7 +395,7 @@ Several files in the repository are generated. Edits must always be made at the 
 | What you want to change | Where to edit | How to regenerate |
 | --- | --- | --- |
 | Interface texts (`langmenu`) and default configuration | `cli/data/` | `pnpm run baseline:create`, then copy `gitpagedocs/` to `tools/gitpagedocs/` |
-| Markdown pages in `gitpagedocs/docs/versions/<version>/` | `cli/content/docs-{en,pt,es}.mjs` | generate the site again with the CLI |
+| Markdown pages in `gitpagedocs/docs/versions/<version>/` | `cli/content/docs-{en,pt,es}.mjs` | `pnpm run baseline:create` |
 | Managed regions of README, CONTRIBUTING and SECURITY | `tools/src/documentation/sections.ts` | `node cli/index.mjs docs` |
 | Layout catalog | `gitpagelayouts/source/` (`config.json`, `base.json`, `layouts/<family>.json`) | `pnpm run layouts:sync` |
 
@@ -416,7 +417,7 @@ None of the three surfaces writes API keys to disk. Each one resolves the key in
 | CLI | The key is requested through a masked prompt or read from the provider's environment variable. It stays sealed in memory during the run and is erased at the end. |
 | MCP | The key is read from the process environment on every call and is never stored. |
 
-All three use the same AI and cryptography core from `@gitpagedocs/tools`. In all three cases, the key goes in a request header, never in the URL.
+All three use the same AI core from `@gitpagedocs/tools`. In all three cases, the key goes in a request header, never in the URL.
 
 ## Compatibility
 

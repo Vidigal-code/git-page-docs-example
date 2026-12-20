@@ -1,6 +1,6 @@
 # O pacote compartilhado @gitpagedocs/tools
 
-`@gitpagedocs/tools` reúne a lógica de domínio do Git Page Docs que o visualizador (frontend Next.js), o CLI e o servidor MCP usam em comum. O catálogo de provedores de IA, o cofre de credenciais, a verificação da senha da documentação, o acesso seguro a arquivos e os prompts de documentação ficam todos neste pacote. Cada parte existe em um único lugar e as três aplicações a importam daqui.
+`@gitpagedocs/tools` reúne a lógica de domínio do Git Page Docs que o visualizador (frontend Next.js), o CLI e o servidor MCP usam em comum. O catálogo de provedores de IA, o cofre de credenciais, a verificação da senha da documentação, o acesso seguro a arquivos e os prompts de documentação ficam todos neste pacote. Cada parte existe em um único lugar, e cada aplicação importa daqui o que usa.
 
 O pacote é publicado como **código-fonte TypeScript**, sem etapa de compilação:
 
@@ -39,12 +39,11 @@ flowchart LR
     LOG[logger]
     ERR[errors]
   end
-  FE -->|"subcaminhos web, ./ai, ./i18n, ./config-format"| tools
-  CLI -->|"barril '.'"| tools
+  FE -->|"subcaminhos web, ./ai, ./config-format, ./errors, ./i18n, ./layouts, ./ports"| tools
+  CLI -->|"barril '.', ./ai, ./config-format, ./errors, ./i18n, ./ports"| tools
   MCP -->|"barril '.'"| tools
   AI --> PORTS
   CRYPTO --> PORTS
-  SEC --> CRYPTO
   SEC --> PORTS
   DOC --> FS
   DOC --> AI
@@ -59,12 +58,12 @@ Os consumidores dependem das **portas** (interfaces em `ports/`) e não dos adap
 
 | Subcaminho | Arquivo | Seguro para o navegador | Conteúdo |
 |---|---|---|---|
-| `.` | `src/index.ts` | não | Barril completo: todos os módulos abaixo, mais `constants`, `platform`, `layouts` e `retrieval` |
+| `.` | `src/index.ts` | não | Barril completo: todos os módulos abaixo, mais `config`, `constants`, `documentation`, `filesystem`, `logger`, `platform` e `retrieval` |
 | `./ai` | `src/ai/index.ts` | sim | Catálogo, registro, fábrica, adaptadores de provedor, credenciais por ambiente, mapeamento legado |
 | `./errors` | `src/errors/index.ts` | sim | `AppError` e subclasses |
 | `./i18n` | `src/i18n/index.ts` | sim | Pacotes de idioma |
 | `./config-format` | `src/config-format/index.ts` | sim | Formato compacto de configuração |
-| `./layouts` | `src/layouts/index.ts` | — | Modelos obtidos de um índice de layouts |
+| `./layouts` | `src/layouts/index.ts` | sim | Modelos obtidos de um índice de layouts |
 | `./ports` | `src/ports/index.ts` | sim (só tipos) | Contratos de logger, cache, crypto, security, config e ai |
 | `./crypto/web` | `src/crypto/web.ts` | sim | `WebCryptoService`, `deriveDocAccessKeys`, `verifyDocAccess` |
 | `./security/web` | `src/security/web.ts` | sim | Cofre, portão de senha, `WebStorageVaultStorage`, `redactSecrets` |
@@ -90,7 +89,7 @@ As portas são contratos apenas de tipo. Importar `@gitpagedocs/tools/ports` nã
 | `config` | `ConfigLoader`, `LoadedConfig`, `ConfigExtension` = `.json`, `.js`, `.ts`, `.xml`, `.txt`, `.ini` |
 | `ai` | `AIProvider`, `ProviderRegistry`, `ProviderFactory`, `ModelRegistry`, `GenerateRequest`, `GenerateResponse`, `StreamResponse`, `AiMessage`, `AiAttachment` |
 
-As operações sensíveis que passam pelo portão de senha são `generate-docs`, `update-docs`, `analyze-project`, `run-ai`, `deploy` e `run-mcp`.
+As operações sensíveis previstas para o portão de senha, hoje sem uso nas aplicações, são `generate-docs`, `update-docs`, `analyze-project`, `run-ai`, `deploy` e `run-mcp`.
 
 ## IA (`ai/`)
 
@@ -201,8 +200,8 @@ publicKey  = sha256(privateKey)  // gravado em config.json
 
 A persistência é definida pela interface `VaultStorage` (`load`, `save`, `clear`):
 
-- `FileVaultStorage(caminho)` é usado pelo CLI e pelo MCP. Grava o arquivo com modo `0o600` e cria o diretório se necessário.
-- `WebStorageVaultStorage(storage, chave = "gitpagedocs:vault")` é usado pelo site e grava em uma única entrada de Web Storage (`sessionStorage`).
+- `FileVaultStorage(caminho)` grava o cofre em disco; hoje, só os testes o usam. Grava o arquivo com modo `0o600` e cria o diretório se necessário.
+- `WebStorageVaultStorage(storage, chave = "gitpagedocs:vault")` é usado pelo site e grava em uma única entrada: em memória por padrão, em `sessionStorage` com `aiChatEraseOnLock: false`.
 
 ### Portão de senha
 
@@ -280,7 +279,7 @@ Os arquivos citados em `extends` são juntados à configuração. Eles são semp
 
 ## Sistema de arquivos (`filesystem/`)
 
-`FileService(raiz)` é a única superfície de arquivos usada pelo CLI e pelo MCP. Os caminhos são resolvidos a partir da raiz e não podem sair dela. A contenção é verificada duas vezes: no caminho léxico e no caminho canônico, depois de resolver links simbólicos. Nas escritas, os diretórios pais que já existem são validados antes de criar o arquivo, e o destino não pode ser um link simbólico. Substituições concorrentes de caminho ainda exigem que as fronteiras do sistema de arquivos sejam confiáveis.
+`FileService(raiz)` é a superfície de arquivos usada pelo MCP e, no CLI, por `docs`. Os caminhos são resolvidos a partir da raiz e não podem sair dela. A contenção é verificada duas vezes: no caminho léxico e no caminho canônico, depois de resolver links simbólicos. Nas escritas, os diretórios pais que já existem são validados antes de criar o arquivo, e o destino não pode ser um link simbólico. Substituições concorrentes de caminho ainda exigem que as fronteiras do sistema de arquivos sejam confiáveis.
 
 | Método | Padrões |
 |---|---|
@@ -301,7 +300,7 @@ Os diretórios ignorados na listagem são `node_modules`, `.git`, `.next`, `out`
 
 ## Documentação (`documentation/`)
 
-`DocumentationService(provider, config)` concentra os prompts de documentação usados pelo CLI, pelo MCP e pelo frontend. `buildRequest(input)` combina uma instrução base com uma instrução própria do tipo pedido e usa `temperature: 0.2` e `maxTokens: 4000`. `generate(input)` devolve o texto produzido.
+`DocumentationService(provider, config)` concentra os prompts de documentação usados pelo MCP. `buildRequest(input)` combina uma instrução base com uma instrução própria do tipo pedido e usa `temperature: 0.2` e `maxTokens: 4000`. `generate(input)` devolve o texto produzido.
 
 Os tipos aceitos em `kind` são `readme`, `changelog`, `release-notes`, `api`, `architecture`, `database`, `documentation`, `update`, `analyze-repository`, `analyze-project`, `analyze-source` e `validate`.
 
@@ -338,7 +337,7 @@ log.info("Chamando provedor", { apiKey: process.env.OPENAI_API_KEY });
 
 ## Erros (`errors/`)
 
-Todo erro de domínio estende `AppError` e traz um `code` estável e `details` sem segredos. A causa original é preservada em `cause`.
+Todo erro de domínio, menos `ConfigModuleError`, que estende `Error`, estende `AppError` e traz um `code` estável e `details` sem segredos. A causa original é preservada em `cause`.
 
 | Classe | `code` |
 |---|---|

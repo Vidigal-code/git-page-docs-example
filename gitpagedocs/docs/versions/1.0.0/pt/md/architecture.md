@@ -31,7 +31,7 @@ git-page-docs/
 | `cli/` | `@gitpagedocs/cli`, bin `gitpagedocs` | CLI interativo (`commander` + `@clack/prompts`). Escreve o site em `gitpagedocs/`, documenta um projeto com IA, publica com GitHub Pages e inicia o servidor MCP. |
 | `mcp/` | `@gitpagedocs/mcp` | Servidor MCP (SDK 1.32) com 22 ferramentas e 7 recursos. Todas as ferramentas delegam a `tools/`. |
 | `tools/` | `@gitpagedocs/tools` | Núcleo compartilhado: sistema de IA com 14 provedores, segredos só de sessão, cofre cifrado do navegador, redação de segredos, caches, carregador de configuração, serviços de sistema de arquivos e de documentação. |
-| `gitpagedocs/` | — | O contrato voltado ao usuário: `config.{json,js,ts}` e `docs/versions/**`. Nenhuma refatoração pode quebrá-lo. |
+| `gitpagedocs/` | — | O contrato voltado ao usuário: `config.{json,js,ts,xml,txt,ini}` e `docs/versions/**`. Nenhuma refatoração pode quebrá-lo. |
 
 A divisão de trabalho segue uma regra simples:
 
@@ -69,7 +69,7 @@ Cada pacote declara a sua própria versão mínima de Node.js:
 | `frontend/` | `>=20.9.0` |
 | `mcp/` e `tools/` | 20 ou mais novo |
 
-Os pacotes se referem uns aos outros pelo protocolo `workspace:*`:
+A raiz e o `frontend/` se referem aos pacotes pelo protocolo `workspace:*`:
 
 ```json
 { "dependencies": { "@gitpagedocs/tools": "workspace:*" } }
@@ -85,7 +85,7 @@ Na raiz, `pnpm.overrides` fixa versões de dependências transitivas:
 
 ## Tarefas do turborepo
 
-O `turbo.json` define quatro tarefas:
+O `turbo.json` define cinco tarefas:
 
 ```json
 {
@@ -106,7 +106,7 @@ O que cada uma faz:
 - **`lint`** e **`typecheck`** não dependem de outras tarefas.
 - **`dev`** nunca usa cache e é um processo persistente.
 
-A raiz expõe essas tarefas pelos scripts `turbo:build`, `turbo:lint`, `turbo:typecheck` e `turbo:test`, que executam `turbo run <tarefa>`. Os scripts sem o prefixo `turbo:`, como `build`, `typecheck` e `test`, fazem o mesmo trabalho diretamente a partir da raiz. A página "Desenvolvimento, testes e publicação de versões" descreve cada script.
+A raiz expõe essas tarefas pelos scripts `turbo:build`, `turbo:lint`, `turbo:typecheck` e `turbo:test`, que executam `turbo run <tarefa>`. Os scripts sem o prefixo `turbo:`, como `build`, `typecheck` e `test`, fazem o trabalho a partir da raiz. Hoje, `turbo:build` e `turbo:test` não executam nada, porque nenhum pacote tem esses scripts. A página "Desenvolvimento, testes e publicação de versões" descreve cada script.
 
 ## Configuração TypeScript compartilhada
 
@@ -198,7 +198,7 @@ process.exitCode = await main(process.argv.slice(2));
 
 - `cli/src/program.ts` declara todos os comandos e opções. É o inventário oficial: um teste unitário mantém a lista documentada igual a ele.
 - `cli/src/run.ts` executa um comando e converte o resultado em código de saída: `0` concluído, `1` erro, `130` cancelado pela pessoa.
-- `cli/src/flows/` produz as linhas de relatório que a pessoa lê no terminal.
+- `cli/src/flows/` reúne os passos que os comandos compartilham.
 - `cli/src/publish/` faz a publicação: workflow, commit, push e configuração do Pages.
 - `cli/src/commands/home.ts` gera a distribuição autônoma `--home`.
 
@@ -274,19 +274,20 @@ O código segue o Feature-Sliced Design:
 
 ```text
 frontend/src/
-|-- app/          # App Router: [[...repo]], /ai, /introduction-guide, /source-viewer, layout, not-found
-|-- page-slices/  # composições de página: docs-route, introduction-guide, source-viewer
+|-- app/          # App Router: [[...repo]], /ai, /code-studio, /introduction-guide, /source-viewer, layout, not-found
+|-- page-slices/  # composições de página: code-studio, docs-route, introduction-guide, source-viewer
+|-- processes/    # docs-loading, docs-routing, site-metadata, ai-chat-settings
 |-- widgets/      # docs-shell, ai-chat-drawer, repository-source-browser, search-shell-*, not-found-shell
 |-- features/     # ask-ai, ai-console, audio-player, video-playback, docs-access, seletores, …
 |-- entities/     # docs (config/conteúdo/embed/layouts/tema), source-viewer
 `-- shared/       # ui, lib, config, api
 ```
 
-O `eslint.config.mjs` da raiz impõe o sentido das importações:
+O `eslint.config.mjs` da raiz verifica, só com avisos, o sentido das importações:
 
 ```mermaid
 flowchart LR
-  app --> page-slices --> widgets --> features --> entities --> shared
+  app --> page-slices --> processes --> widgets --> features --> entities --> shared
 ```
 
 O carregamento de uma rota de documentação está em `src/processes/docs-loading/load-docs-route-data.ts`. A função `loadDocsRouteData` faz o seguinte:
@@ -298,12 +299,12 @@ O carregamento de uma rota de documentação está em `src/processes/docs-loadin
 A entidade `entities/docs` concentra o carregamento de configurações remotas, a resolução de temas, Markdown, paginação e links de versão. O carregador de configuração (`src/entities/docs/api/io/config-loader.ts`) procura os formatos nesta ordem:
 
 ```ts
-CONFIG_EXTENSIONS = [".json", ".js", ".ts"]  // base gitpagedocs/config
+CONFIG_EXTENSIONS = [".json", ".js", ".ts", ".xml", ".txt", ".ini"]  // base gitpagedocs/config
 ```
 
 ## Do CLI ao visualizador: o fluxo de dados
 
-O CLI **escreve apenas dados**: `config.json`, `langs/`, `docs/` e `icon.svg`. Ele nunca gera `index.html` nem `index.js`. Toda a apresentação é do visualizador, que lê a pasta `gitpagedocs/` como contrato.
+O CLI **escreve apenas dados**: `config.json`, `langs/`, `docs/` e `icon.svg`. Exceto com `--home`, ele nunca gera `index.html` nem `index.js`. Toda a apresentação é do visualizador, que lê a pasta `gitpagedocs/` como contrato.
 
 ```mermaid
 sequenceDiagram
@@ -321,7 +322,7 @@ sequenceDiagram
   P->>B: pnpm run build (ou o workflow do Pages)
   B->>D: lê a configuração e copia mídias e PDFs para os assets públicos
   B-->>V: exportação estática em frontend/out/ (GITHUB_ACTIONS=true)
-  V->>D: carrega config.{json,js,ts}, idiomas e versão
+  V->>D: carrega config.{json,js,ts,xml,txt,ini}, idiomas e versão
   V->>T: expande o formato compacto (config-format)
   V-->>P: página da documentação
 ```
@@ -342,7 +343,7 @@ node cli/index.mjs --no-interactive   # gera gitpagedocs/
 next build frontend
 ```
 
-Durante o dev e o build, o Next.js copia para os assets públicos os PDFs e os arquivos nativos de áudio e vídeo que estão em `gitpagedocs/`. Essa cópia respeita o subcaminho do Pages.
+Durante o dev e o build, o Next.js copia para os assets públicos os PDFs e os arquivos nativos de áudio e vídeo que estão em `gitpagedocs/`, e tudo o que está em pastas `downloads` e `home`. Essa cópia respeita o subcaminho do Pages.
 
 Com `GITHUB_ACTIONS=true`, o build liga `output: "export"` e escreve `frontend/out/` com o caminho base do repositório. `GITHUB_REPOSITORY` e `GITHUB_SHA` informam ao site de qual repositório e de qual commit ele foi construído.
 
@@ -354,7 +355,7 @@ O visualizador carrega a configuração e faz três ajustes:
 - expande `site.icons` e `routeDefaults` do formato compacto;
 - monta a rota pedida.
 
-As chaves planas antigas continuam funcionando. Uma rota `/{owner}/{repo}/` carrega a pasta `gitpagedocs/` de outro repositório pela rede.
+As chaves planas antigas de ícones são recusadas com uma tela de erro. Uma rota `/{owner}/{repo}/` carrega a pasta `gitpagedocs/` de outro repositório pela rede.
 
 ### 4. A publicação junta as duas pontas
 
@@ -394,7 +395,7 @@ Vários arquivos do repositório são gerados. A edição deve ser feita sempre 
 | O que se quer mudar | Onde editar | Como regenerar |
 | --- | --- | --- |
 | Textos de interface (`langmenu`) e configuração padrão | `cli/data/` | `pnpm run baseline:create`, depois copiar `gitpagedocs/` para `tools/gitpagedocs/` |
-| Páginas Markdown em `gitpagedocs/docs/versions/<versão>/` | `cli/content/docs-{en,pt,es}.mjs` | gerar o site de novo com o CLI |
+| Páginas Markdown em `gitpagedocs/docs/versions/<versão>/` | `cli/content/docs-{en,pt,es}.mjs` | `pnpm run baseline:create` |
 | Regiões gerenciadas de README, CONTRIBUTING e SECURITY | `tools/src/documentation/sections.ts` | `node cli/index.mjs docs` |
 | Catálogo de layouts | `gitpagelayouts/source/` (`config.json`, `base.json`, `layouts/<família>.json`) | `pnpm run layouts:sync` |
 
@@ -416,7 +417,7 @@ Nenhuma das três superfícies grava chaves de API em disco. Cada uma resolve a 
 | CLI | A chave é pedida por prompt mascarado ou lida da variável de ambiente do provedor. Fica selada em memória durante a execução e é apagada no fim. |
 | MCP | A chave é lida do ambiente do processo a cada chamada e nunca é guardada. |
 
-As três usam o mesmo núcleo de IA e de criptografia de `@gitpagedocs/tools`. Nos três casos, a chave vai em um cabeçalho da requisição, nunca na URL.
+As três usam o mesmo núcleo de IA de `@gitpagedocs/tools`. Nos três casos, a chave vai em um cabeçalho da requisição, nunca na URL.
 
 ## Compatibilidade
 

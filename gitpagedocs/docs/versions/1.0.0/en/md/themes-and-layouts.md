@@ -60,7 +60,7 @@ https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22
 
 The `modetheme` parameter (`dark` or `light`) is the old way of requesting a mode; when both appear, `theme` takes precedence. The active theme always appears in the URL.
 
-The browser stores the chosen theme and mode in `localStorage` at the moment of the choice. When the address does not say which theme to use, the initial theme is decided as follows:
+The browser stores the theme and mode in use in `localStorage`, even the ones that came from the address or from the default of the site. When the address does not say which theme to use, the initial theme is decided as follows:
 
 1. If the address does not request a mode and the browser has a stored theme that still exists in the catalog, that theme is used.
 2. Otherwise, the site's theme is used in the mode requested by the address. Without a mode in the address, the mode stored in the browser applies; without that, the mode configured on the site.
@@ -117,7 +117,7 @@ If you copy the `gitpagelayouts/` folder by hand instead of using `--layoutconfi
 
 ### Layout source keys
 
-These keys live in `gitpagedocs/config.json` (or `config.js` / `config.ts`):
+These keys live in `gitpagedocs/config.json` (or `config.js`, `.ts`, `.xml`, `.txt` or `.ini`):
 
 | Key | Purpose |
 | --- | --- |
@@ -138,15 +138,15 @@ The development server and the build show the checkout's `gitpagelayouts/` befor
 
 ```mermaid
 flowchart TD
-  A[Visualizador carrega config.json] --> B{O projeto tem layouts próprios?<br/>pasta de gitpagedocsconfig ou gitpagelayouts/}
-  B -- sim --> C{Algum arquivo falta ou está quebrado?}
-  C -- não --> D[Usa os layouts do projeto]
-  C -- sim --> E[Usa os layouts oficiais<br/>e mostra o nome do arquivo]
-  B -- não --> F{layoutsConfigPathOfficial}
-  F -- true --> G[Usa os oficiais ou<br/>layoutsConfigPathOfficialUrl]
-  F -- false --> H{layoutsConfigPath existe?}
-  H -- sim --> D
-  H -- não --> I[Layouts informados como ausentes]
+  A[Viewer loads config.json] --> B{Does the project have its own layouts?<br/>folder of gitpagedocsconfig or gitpagelayouts/}
+  B -- yes --> C{Is a file missing or broken?}
+  C -- no --> D[Uses the layouts of the project]
+  C -- yes --> E[Uses the official layouts<br/>and shows the name of the file]
+  B -- no --> F{layoutsConfigPathOfficial}
+  F -- true --> G[Uses the official ones or<br/>layoutsConfigPathOfficialUrl]
+  F -- false --> H{Does layoutsConfigPath exist?}
+  H -- yes --> D
+  H -- no --> I[Layouts reported as missing]
 ```
 
 When the official index carries the shared values, the palette rules and the `overrides`, the viewer builds each template from that single `config.json`, without requesting one file per layout. The files in `templates/` still exist for already published viewers and for anyone who copies a template to modify it.
@@ -180,7 +180,7 @@ This section is for those who maintain the catalog in this repository. All the c
 | --- | --- |
 | `source/config.json` | Lists the other files in `extends` and holds `fallbackLayoutIds`, the minimal fallback selection |
 | `source/base.json` | Shared values (`shared`), per-mode defaults (`modes`) and palette rules (`derived`) |
-| `source/layouts/<família>.json` | The layouts of a theme family: catalog metadata, colors and optional `overrides` |
+| `source/layouts/<family>.json` | The layouts of a theme family: catalog metadata, colors and optional `overrides` |
 
 To add a family, create its file and include it in `extends` of `source/config.json`, at the position it should occupy in the catalog.
 
@@ -207,10 +207,10 @@ A layout does not repeat what another already changes. It references the other b
 - in lists whose items have an `id`, such as `layers`, an item is merged with the item that has the same `id`, and an item with a new `id` is appended;
 - any other value is replaced.
 
-This way, a family's light layout can reference the dark one and write only the opacity of each layer. The background is drawn with the light palette's colors. Sketch of such an entry (`<família>` and `<camada>` are placeholders):
+This way, a family's light layout can reference the dark one and write only the opacity of each layer. The background is drawn with the light palette's colors. Sketch of such an entry (`<family>` and `<layer>` are placeholders):
 
 ```json
-{ "id": "<família>-light", "mode": "light", "extends": "<família>-dark", "supportsLightAndDarkModes": true, "supportsLightAndDarkModesReference": "<família>", "colors": { "primary": "…", "secondary": "…" }, "overrides": { "backgroundEffects": { "layers": [{ "id": "<camada>", "opacity": 0.18 }] } } }
+{ "id": "<family>-light", "mode": "light", "extends": "<family>-dark", "supportsLightAndDarkModes": true, "supportsLightAndDarkModesReference": "<family>", "colors": { "primary": "…", "secondary": "…" }, "overrides": { "backgroundEffects": { "layers": [{ "id": "<layer>", "opacity": 0.18 }] } } }
 ```
 
 Generation stops with an error in these cases:
@@ -239,12 +239,12 @@ The script (`tools/gen-gitpagelayouts.mjs`) performs four steps and logs each on
 flowchart LR
   S1[source/config.json] --> J[layouts:sync]
   S2[source/base.json] --> J
-  S3[source/layouts/&lt;família&gt;.json] --> J
+  S3[source/layouts/&lt;family&gt;.json] --> J
   J --> I[gitpagelayouts/config.json]
   J --> T[gitpagelayouts/templates/&lt;id&gt;.json]
   J --> D[gitpagelayouts/docs/&lt;id&gt;.md + README.md]
   J --> C[cli/data/animated-layouts.mjs]
-  I --> V[Visualizador: catálogo oficial]
+  I --> V[Viewer: official catalog]
   T --> V
   C --> L[CLI: --layoutconfig]
 ```
@@ -309,14 +309,14 @@ A theme without `backgroundEffects` remains static. To give it a background, pro
 
 `performance.mode` accepts `auto` or `full` and follows the same precedence as the other keys.
 
-**`auto`** is the presets' default. The entire background shares a limit of visible particles: **8** at widths from 768 CSS pixels and **4** below 768. Every non-empty layer keeps at least one particle; with more layers than the limit, this minimum prevails. The remainder is distributed deterministically according to each layer's count.
+**`auto`** is the presets' default. The entire background shares a limit of visible particles: **8** at widths from 768 CSS pixels and **4** below 768. Before that, the count of each layer is divided by 2 (by 4 below 768). Every non-empty layer keeps at least one particle; with more layers than the limit, this minimum prevails. The remainder is distributed deterministically according to each layer's count.
 
 **`full`** shows all configured particles.
 
 An explicit `layers` without a performance mode keeps the counts with `full`. That is why the 12-character Matrix layer in the example appears complete. For custom layers to adapt as well, choose `auto` explicitly:
 
 ```json
-{ "site": { "backgroundEffects": { "overrides": { "performance": { "mode": "full" } } } } }
+{ "site": { "backgroundEffects": { "overrides": { "performance": { "mode": "auto" } } } } }
 ```
 
 The performance mode does not change colors, shapes, trajectories, blur and glow, speed or seed.
@@ -329,7 +329,7 @@ The option does not guarantee a frame rate on every device. Test animation and s
 
 ### Pause, reduced motion and hidden tab
 
-The pause/resume button sits next to the navigation lock in the documentation menu, including in the collapsed sidebar and the mobile menu. On search pages, it sits in the header. A manual pause keeps applying when menus are opened or closed and when the theme is changed, until the visitor chooses Resume.
+The pause/resume button sits next to the navigation lock in the documentation menu, including in the collapsed sidebar and the mobile menu. On search pages, it sits in the header. A manual pause keeps applying when menus are opened or closed and when the theme is changed, until the visitor chooses Resume or reloads the page.
 
 The button appears only when all of these conditions hold:
 

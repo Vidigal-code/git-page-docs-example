@@ -60,7 +60,7 @@ https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22
 
 O parâmetro `modetheme` (`dark` ou `light`) é a forma antiga de pedir um modo; quando os dois aparecem, `theme` tem precedência. O tema ativo aparece sempre na URL.
 
-O navegador guarda em `localStorage` o tema e o modo escolhidos, no momento da escolha. Quando o endereço não diz qual tema usar, o tema inicial é decidido assim:
+O navegador guarda em `localStorage` o tema e o modo em uso, mesmo os que vieram do endereço ou do padrão do site. Quando o endereço não diz qual tema usar, o tema inicial é decidido assim:
 
 1. Se o endereço não pede um modo e o navegador guarda um tema que ainda existe no catálogo, esse tema é usado.
 2. Caso contrário, é usado o tema do site no modo pedido pelo endereço. Sem modo no endereço, vale o modo guardado no navegador; sem ele, o modo configurado no site.
@@ -117,7 +117,7 @@ Se você copiar a pasta `gitpagelayouts/` à mão em vez de usar `--layoutconfig
 
 ### Chaves de origem dos layouts
 
-Estas chaves ficam no `gitpagedocs/config.json` (ou `config.js` / `config.ts`):
+Estas chaves ficam no `gitpagedocs/config.json` (ou `config.js`, `.ts`, `.xml`, `.txt` ou `.ini`):
 
 | Chave | Função |
 | --- | --- |
@@ -309,14 +309,14 @@ Um tema sem `backgroundEffects` permanece estático. Para dar fundo a ele, infor
 
 `performance.mode` aceita `auto` ou `full` e segue a mesma precedência das demais chaves.
 
-**`auto`** é o padrão dos presets. O fundo inteiro compartilha um limite de partículas visíveis: **8** em larguras a partir de 768 pixels CSS e **4** abaixo de 768. Toda camada não vazia mantém pelo menos uma partícula; com mais camadas do que o limite, esse mínimo prevalece. O restante é distribuído de forma determinística conforme a contagem de cada camada.
+**`auto`** é o padrão dos presets. O fundo inteiro compartilha um limite de partículas visíveis: **8** em larguras a partir de 768 pixels CSS e **4** abaixo de 768. Antes disso, a contagem de cada camada é dividida por 2 (por 4 abaixo de 768). Toda camada não vazia mantém pelo menos uma partícula; com mais camadas do que o limite, esse mínimo prevalece. O restante é distribuído de forma determinística conforme a contagem de cada camada.
 
 **`full`** mostra todas as partículas configuradas.
 
 Um `layers` explícito sem modo de performance mantém as contagens com `full`. É por isso que a camada Matrix de 12 caracteres do exemplo aparece completa. Para que camadas personalizadas também se adaptem, escolha `auto` explicitamente:
 
 ```json
-{ "site": { "backgroundEffects": { "overrides": { "performance": { "mode": "full" } } } } }
+{ "site": { "backgroundEffects": { "overrides": { "performance": { "mode": "auto" } } } } }
 ```
 
 O modo de performance não altera cores, formas, trajetórias, desfoque e brilho, velocidade nem semente.
@@ -329,7 +329,7 @@ A opção não garante uma taxa de quadros em todo dispositivo. Teste animação
 
 ### Pausa, movimento reduzido e aba oculta
 
-O botão de pausar/retomar fica ao lado do cadeado de navegação no menu da documentação, inclusive na barra lateral recolhida e no menu móvel. Nas páginas de busca, ele fica no cabeçalho. Uma pausa manual continua valendo ao abrir ou fechar menus e ao trocar de tema, até o visitante escolher Retomar.
+O botão de pausar/retomar fica ao lado do cadeado de navegação no menu da documentação, inclusive na barra lateral recolhida e no menu móvel. Nas páginas de busca, ele fica no cabeçalho. Uma pausa manual continua valendo ao abrir ou fechar menus e ao trocar de tema, até o visitante escolher Retomar ou recarregar a página.
 
 O botão aparece apenas quando todas estas condições valem:
 

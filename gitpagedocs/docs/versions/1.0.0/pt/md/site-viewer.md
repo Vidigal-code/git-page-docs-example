@@ -20,12 +20,14 @@ O modo é decidido no build pela variável `GITPAGEDOCS_REPOSITORY_SEARCH`. A re
 | ausente | `true` (build do GitHub Pages) | busca de repositórios |
 | ausente | ausente ou outro valor | documentação do projeto |
 
+Mesmo com a busca ligada, a página inicial mostra a documentação quando `site.repositorySearchHome` é `false` e nos builds do GitHub Pages de projetos que não são o `git-page-docs`.
+
 O workflow de publicação que o CLI escreve gera o site de um projeto com `GITPAGEDOCS_REPOSITORY_SEARCH=false`, ou seja, no modo documentação.
 
 Para experimentar os dois modos localmente, rode na raiz do repositório:
 
 ```bash
-pnpm dev        # busca de repositórios em http://localhost:3000
+pnpm dev        # busca de repositórios em http://localhost:3000/git-page-docs/
 pnpm dev:e2e    # abre direto a documentação local
 ```
 
@@ -39,7 +41,7 @@ GITPAGEDOCS_PATH=
 | Variável | Uso |
 | --- | --- |
 | `GITPAGEDOCS_REPOSITORY_SEARCH` | `true` mostra a busca na página inicial; `false` abre a documentação |
-| `GITPAGEDOCS_PATH` | Subcaminho opcional no desenvolvimento local, por exemplo `localhost:3000/<path>` |
+| `GITPAGEDOCS_PATH` | Subcaminho opcional do endereço, no desenvolvimento local (`localhost:3000/<path>`) e no GitHub Pages (`/<repo>/<path>`) |
 
 O visualizador é sempre construído a partir da raiz do repositório. Assim os carregadores encontram `gitpagedocs/` por meio de `process.cwd()`.
 
@@ -55,9 +57,10 @@ Os rótulos e os textos de ajuda dos campos vêm dos textos de interface do idio
 
 O visitante leva o tema escolhido para a documentação de destino, incluindo o modo claro ou escuro, desde que o catálogo do destino tenha esse tema. Se não tiver, valem o tema e o modo padrão configurados no destino. O botão de pausa do fundo animado fica no cabeçalho da página de busca.
 
-Duas páginas avulsas existem nesse modo:
+Três páginas avulsas existem só nesse modo:
 
-- `/introduction-guide`, o guia de introdução, que só existe em builds de busca de repositórios;
+- `/introduction-guide`, o guia de introdução;
+- `/code-studio`, o editor de exemplos de código;
 - `/source-viewer`, o navegador de código de um repositório, descrito em [Visualizador de código avulso](#visualizador-de-código-avulso).
 
 O console de IA `/ai` também é uma rota avulsa. Ele tem página própria: **Chat de IA no site e console /ai**.
@@ -72,7 +75,9 @@ O console de IA `/ai` também é uma rota avulsa. Ele tem página própria: **Ch
 | `/{owner}/{repo}/` | Documentação de `owner/repo`, na versão padrão |
 | `/{owner}/{repo}/v/{version}/` | Documentação de `owner/repo`, numa versão fixa |
 | `/v/{version}/` | Documentação do próprio projeto, numa versão fixa |
-| `/source-viewer/{owner}/{repo}/tree/{branch}/{caminho}` | Visualizador de código avulso |
+| `/source-viewer/{owner}/{repo}/tree/{branch}/{caminho}` | Visualizador de código avulso (só no modo de busca) |
+| `/code-studio` | Editor de exemplos de código (só no modo de busca) |
+| `/introduction-guide` | Guia de introdução (só no modo de busca) |
 | `/ai` | Console de IA |
 | `/introduction-guide` | Guia de introdução (somente no modo de busca) |
 
@@ -88,19 +93,20 @@ No build do GitHub Pages, o endereço de um repositório não é gerado de antem
 
 | Parâmetro | Valores | Efeito |
 | --- | --- | --- |
-| `lang` | `en`, `pt`, `es` | Idioma da interface e do conteúdo |
+| `lang` | um idioma do site, como `pt` | Idioma da interface e do conteúdo |
 | `theme` | id de layout, por exemplo `aurora-dark` | Tema ativo; sempre aparece na URL |
 | `modetheme` | `dark`, `light` | Modo do tema (legado; `theme` tem precedência) |
 | `version` | por exemplo `0.0.22` | Versão (alternativa ao caminho `/v/...`) |
-| `menu` | `en`, `pt`, `es` | Idioma usado para localizar a página; use com `id` ou `name` |
+| `menu` | um idioma do site, como `pt` | Idioma usado para localizar a página; use com `id` ou `name` |
 | `id` | id da rota, por exemplo `1` | Abre a página pelo id da rota |
 | `name` | slug, por exemplo `getting-started` | Abre a página pelo nome do arquivo |
-| `mdfull` | `en`, `pt`, `es` | Markdown em tela cheia |
-| `htmlfull` | `en`, `pt`, `es` | HTML de uma entrada de `routesHtml` em tela cheia |
+| `mdfull` | um idioma do site, como `pt` | Markdown em tela cheia |
+| `htmlfull` | um idioma do site, como `pt` | HTML de uma entrada de `routesHtml` em tela cheia |
 | `file` | caminho, junto com `mdfull` ou `htmlfull` | Arquivo mostrado em tela cheia |
-| `videofull` | `en`, `pt`, `es` | Vídeo em tela cheia |
-| `audiofull` | `en`, `pt`, `es` | Áudio em tela cheia |
+| `videofull` | um idioma do site, como `pt` | Vídeo em tela cheia |
+| `audiofull` | um idioma do site, como `pt` | Áudio em tela cheia |
 | `slug` | id do vídeo ou áudio, junto com `videofull` ou `audiofull` | Identifica a mídia |
+| `only` | `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home`, `links` | Mostra só esse conteúdo, sem o resto do site; use com `menu` e `id` |
 | `authRoles` | lista separada por vírgulas | Papéis acrescentados à sessão (veja [Rotas autorizadas](#rotas-autorizadas)) |
 | `#id-do-titulo` | âncora | Rola até um título do Markdown |
 
@@ -114,17 +120,17 @@ https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/?lang=en
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&menu=en&id=1
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&menu=en&name=getting-started
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&menu=en&id=1#prerequisites
-https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/getting-started.md
+https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/md/getting-started.md
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?videofull=en&id=8
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?audiofull=en&slug=0w80F8FffQ4
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&theme=aurora-light
 ```
 
-A âncora de um título é o texto do título em minúsculas, com os espaços trocados por `-`. Assim, `## Prerequisites` vira `#prerequisites`.
+A âncora de um título é o texto do título em minúsculas, sem pontuação e com os espaços trocados por `-`. Assim, `## Prerequisites` vira `#prerequisites`.
 
 ### Tela cheia pela URL
 
-Os parâmetros `videofull`, `audiofull` e `htmlfull` abrem o vídeo, o áudio ou o HTML em tela cheia. O visualizador pede a tela cheia nativa do navegador quando ela está disponível. Escape ou os controles do navegador fecham a tela cheia, e a URL é atualizada. Se a tela cheia nativa não estiver disponível ou for negada, o mesmo conteúdo se expande dentro da página, com um botão de fechar, e Escape continua funcionando. Ao abrir e fechar, o arquivo selecionado e a mesma instância do player ou do iframe são mantidos.
+Os parâmetros `videofull`, `audiofull` e `htmlfull` abrem o vídeo, o áudio ou o HTML num painel que cobre a página. O botão de expandir do contêiner pede a tela cheia nativa do navegador quando ela está disponível. Escape ou os controles do navegador fecham a tela cheia, e a URL é atualizada. Se a tela cheia nativa não estiver disponível ou for negada, o mesmo conteúdo se expande dentro da página, com um botão de fechar, e Escape continua funcionando. Ao abrir e fechar, o arquivo selecionado e a mesma instância do player ou do iframe são mantidos.
 
 Um contêiner também oferece um link para abrir só aquele conteúdo numa nova aba, com o rótulo `openContentOnly` ("Open only this content in a new tab"). Quando o conteúdo não pode ser mostrado, a aba exibe o rótulo `contentOnlyUnavailable`.
 
@@ -180,11 +186,11 @@ A barra lateral mostra o menu montado a partir dos `menusHeader*` da versão:
 - **Barra recolhida.** A barra lateral pode ser recolhida para um trilho estreito. No celular, o menu abre numa gaveta.
 - **Cadeado de navegação.** Com o cadeado aberto, Anterior e Próximo centralizam o item ativo dentro da barra lateral ou da gaveta, dentro do alcance de rolagem disponível. Abrir o menu, destravá-lo ou redimensionar a janela também centraliza o item. O documento não rola junto com o menu. Com o cadeado fechado, o menu mantém a posição.
 
-A rolagem manual do menu é preservada entre trocas de página. A preferência do cadeado é guardada por site.
+Com o cadeado aberto, cada troca de página volta a centralizar o item ativo no menu. Entre uma troca e outra, e com o cadeado fechado, a rolagem manual é preservada. A preferência do cadeado é guardada por site.
 
 ### Anterior, Próximo e voltar ao topo
 
-O rodapé do documento mostra Anterior (`DocumentPrevious`, ícone `LuChevronLeft`) e Próximo (`DocumentNext`, ícone `LuChevronRight`). Eles seguem a ordem linear do menu e pulam as rotas que o visitante não pode abrir. O rodapé aparece quando há mais de um destino, e a direção indisponível fica desativada.
+O rodapé do documento mostra Anterior (`documentPrevious`, ícone `LuChevronLeft`) e Próximo (`documentNext`, ícone `LuChevronRight`). Eles seguem a ordem linear do menu e pulam as rotas que o visitante não pode abrir. O rodapé aparece quando há mais de um destino, e a direção indisponível fica desativada.
 
 A posição do grupo Anterior, Próximo e Voltar ao topo é definida em `config.json`:
 
@@ -197,7 +203,7 @@ A posição do grupo Anterior, Próximo e Voltar ao topo é definida em `config.
 
 ### Navegação rápida (Ctrl+K)
 
-Ctrl+K abre uma caixa de busca com todos os destinos do menu e os itens dos contêineres paginados. Escolher um item paginado abre esse arquivo no contêiner a que ele pertence. A caixa mostra dicas de teclado para navegar, selecionar e fechar com Esc. `site.activeNavigation` controla, de forma independente, o botão de navegação rápida e o atalho Ctrl+K.
+Ctrl+K, ou ⌘K no macOS, abre uma caixa de busca com todos os destinos do menu e os itens dos contêineres paginados. Escolher um item paginado abre esse arquivo no contêiner a que ele pertence. A caixa mostra dicas de teclado para navegar, selecionar e fechar com Esc. `site.activeNavigation` controla, de forma independente, o botão de navegação rápida e o atalho Ctrl+K.
 
 ### Modo foco
 
@@ -218,12 +224,12 @@ Abrir a navegação rápida, os links da versão, o painel de informações ou o
 Os controles de idioma, tema, versão, foco, Ctrl+K e do rodapé usam ícones por padrão. Cada um é configurado em `site.icons` com `tag`, `size`, `colorDark` e `colorLight`. `reactIcon: false` troca o ícone pelo texto traduzido. Numa configuração compacta, os valores omitidos vêm de `icons.defaults`:
 
 ```json
-{ "site": { "icons": { "defaults": { "reactIcon": true, "size": "22px" }, "VersionSelector": { "reactIcon": false } } } }
+{ "site": { "icons": { "defaults": { "reactIcon": true, "size": "22px" }, "versionSelector": { "reactIcon": false } } } }
 ```
 
 ## Seletor de idioma
 
-O seletor de idioma aparece quando há mais de um idioma disponível. Em telas com mouse, é uma lista suspensa que abre ao passar o ponteiro; em telas pequenas, é um diálogo centralizado. Ele segue as cores do tema ativo. Cada opção mostra o código do idioma em maiúsculas (`EN`, `PT`, `ES`) e o nome do idioma.
+O seletor de idioma aparece quando há mais de um idioma disponível. Em telas com mouse, é uma lista suspensa que abre ao passar o ponteiro; em telas pequenas, é um diálogo centralizado. Ele segue as cores do tema ativo. Na lista, cada opção mostra o nome do idioma; no diálogo, também o código em maiúsculas (`EN`, `PT`, `ES`).
 
 Os idiomas são ligados e desligados em `site.languages`, na ordem em que aparecem no menu:
 
@@ -262,7 +268,7 @@ A aparência do botão é configurada em `site.icons.versionLinks`.
 Uma rota autorizada só aparece para quem cumpre suas exigências: uma chave de acesso, papéis ou um login externo. A configuração fica em cada versão, em `gitpagedocs/docs/versions/<versão>/config.json`, com a seção `auth` no topo e um campo `authorization` em cada rota:
 
 ```json
-{ "auth": { "accessKeys": { "docs-key": "open-gitpagedocs-docs" }, "providers": [{ "type": "authjs", "enabled": true, "sessionEndpoint": "/api/auth/session" }, { "type": "jwt", "enabled": true, "tokenStorageKey": "git-page-docs:jwt-token" }] }, "routesMd": [{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/authorized-routes.md" }, "authorization": { "accessKeyId": "docs-key", "requiredRoles": ["maintainer"], "requireExternalAuth": true, "allowedProviders": ["authjs", "jwt"] } }] }
+{ "auth": { "accessKeys": { "docs-key": "open-gitpagedocs-docs" }, "providers": [{ "type": "authjs", "enabled": true, "sessionEndpoint": "/api/auth/session" }, { "type": "jwt", "enabled": true, "tokenStorageKey": "git-page-docs:jwt-token" }] }, "routesMd": [{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/md/authorized-routes.md" }, "authorization": { "accessKeyId": "docs-key", "requiredRoles": ["maintainer"], "requireExternalAuth": true, "allowedProviders": ["authjs", "jwt"] } }] }
 ```
 
 | Chave | Efeito |
@@ -285,7 +291,7 @@ A verificação para no primeiro motivo de recusa:
 3. Com `requiredRoles`, a sessão precisa ter **todos** os papéis listados. A comparação ignora maiúsculas e espaços nas pontas.
 4. Com `requireExternalAuth: true` ou `allowedProviders` não vazio, pelo menos um provedor habilitado em `auth.providers` precisa estar autenticado. Se `allowedProviders` tiver itens, um desses provedores autenticados precisa estar na lista.
 
-Ao clicar numa rota com chave de acesso ainda não desbloqueada, o navegador pede a chave (rótulo `authEnterAccessKeyFor`, "Enter access key for '{accessKeyId}':"). Se a chave estiver certa, o id fica salvo no `localStorage` em `git-page-docs:route-auth:keys:<nome-do-site>` e a rota abre. Em qualquer outra recusa, um alerta mostra o motivo:
+O menu esconde as rotas que o visitante não pode abrir. Quando um link da capa abre uma rota com chave de acesso ainda não desbloqueada, o navegador pede a chave (rótulo `authEnterAccessKeyFor`, "Enter access key for '{accessKeyId}':"). Se a chave estiver certa, o id fica salvo no `localStorage` em `git-page-docs:route-auth:keys:<nome-do-site>` e a rota abre. Em qualquer outra recusa, um alerta mostra o motivo:
 
 | Motivo | Rótulo em `langmenu` |
 | --- | --- |

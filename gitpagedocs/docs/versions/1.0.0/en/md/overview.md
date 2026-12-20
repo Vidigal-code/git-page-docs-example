@@ -25,7 +25,7 @@ gitpagedocs/
     └── <language>/...               # the Markdown pages (and other files) for each language
 ```
 
-The root `config.json` can also be written as `config.js` or `config.ts`. When all three exist, the viewer reads them in this order: `config.json`, `config.js`, `config.ts`.
+The root `config.json` can also be written in other formats. The viewer reads the first file it finds, in this order: `config.json`, `config.js`, `config.ts`, `config.xml`, `config.txt`, `config.ini`.
 
 With the `--layoutconfig` option, the CLI also creates local layouts at the root of the repository, next to `gitpagedocs/`:
 
@@ -97,7 +97,7 @@ gitpagedocs doctor
 Run the command inside the project folder:
 
 ```bash
-cd meu-projeto
+cd my-project
 gitpagedocs
 ```
 
@@ -141,7 +141,7 @@ gitpagedocs setup
 Use `-y` (or `--yes` / `--no-interactive`) so that nothing is asked. The same happens without a terminal, for example in CI or in a pipe. In this mode, the CLI uses the options, the configuration and the default values, and writes the starter site:
 
 ```bash
-gitpagedocs -y --owner seu-usuario --repo seu-repositorio
+gitpagedocs -y --owner your-user --repo your-repository
 ```
 
 ### With local layouts
@@ -175,18 +175,18 @@ When writing the site again, the CLI preserves what is yours: the settings in `c
 With the repository already on GitHub, a single command writes the site, creates the workflow, commits and pushes, and configures Pages:
 
 ```bash
-npx @gitpagedocs/cli --push --owner seu-usuario --repo seu-repositorio
+npx @gitpagedocs/cli --push --owner your-user --repo your-repository
 ```
 
-The site is at `https://seu-usuario.github.io/seu-repositorio/`. Each version also gets its own address, for example `https://seu-usuario.github.io/seu-repositorio/v/0.0.22/?lang=en`.
+The site is at `https://your-user.github.io/your-repository/`. Each version also gets its own address, for example `https://your-user.github.io/your-repository/v/0.0.22/?lang=en`.
 
 To serve the site in a subfolder, add `--path`:
 
 ```bash
-npx @gitpagedocs/cli --push --owner seu-usuario --repo seu-repositorio --path docs
+npx @gitpagedocs/cli --push --owner your-user --repo your-repository --path docs
 ```
 
-In this case, the site is at `https://seu-usuario.github.io/seu-repositorio/docs/`, and the site root redirects there.
+In this case, the site is at `https://your-user.github.io/your-repository/docs/`, and the site root redirects there.
 
 During publishing, the CLI does the following:
 

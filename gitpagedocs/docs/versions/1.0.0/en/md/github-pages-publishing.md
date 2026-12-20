@@ -17,11 +17,11 @@ This page also describes the other way to distribute the site: the standalone st
 
 | Command | What it does |
 | --- | --- |
-| `gitpagedocs --push --owner <o> --repo <r> [--path <pasta>]` | Writes the site and publishes it without asking whether to publish. |
-| `gitpagedocs` (in a terminal) | After writing the site, asks `GitHub Publish Path (optional):` and `GitHub Publish (optional):`. The default answer is not to publish. |
+| `gitpagedocs --push --owner <o> --repo <r> [--path <folder>]` | Writes the site and publishes it without asking whether to publish. |
+| `gitpagedocs` (in a terminal) | Before writing the site, and only with the repository known, asks `GitHub Publish Path (optional):` and `GitHub Publish (optional):`. The default answer is not to publish. |
 | `gitpagedocs deploy` · `gitpagedocs pages` · `gitpagedocs pages deploy` | Publishes the documentation that already exists. If the project has none, it first writes the starter site. |
 | `gitpagedocs document --push` | Writes the documentation with AI and then publishes it. |
-| `gitpagedocs ai` | Sets up and writes the documentation with AI and, at the end, offers to publish. |
+| `gitpagedocs ai` | Sets up and writes the documentation with AI. Before writing, offers to publish. |
 | `gitpagedocs pages actions` | Only sets up GitHub Pages to be built by GitHub Actions. It neither writes nor pushes anything. |
 
 Examples:
@@ -62,10 +62,10 @@ flowchart TD
 Publishing needs to know the owner (`owner`) and the name (`repo`) of the repository on GitHub. The choice follows this order:
 
 1. **Command line.** `--owner` and `--repo` take priority.
-2. **Questions in the terminal.** If either is missing, the CLI asks first for the owner and then for the repository. In `deploy` and `pages actions`, the questions are `GitHub owner:` and `GitHub repository:`. The suggested answer comes from the clone's `origin`, and Enter accepts it. Since publishing does not work without a repository, an empty answer is refused with `A name is needed.`
+2. **Questions in the terminal.** If either is missing, the CLI asks first for the owner and then for the repository. In `deploy` and `pages actions`, the questions are `GitHub owner:` and `GitHub repository:`. The suggested answer comes from the clone's `origin`, and Enter accepts it. Since publishing does not work without a repository, an empty answer is refused with `A name is needed.` `ai` and `document --push` do not ask: they use the `origin`.
 3. **No terminal.** This applies in CI, in pipes, with `--no-interactive`/`--yes`/`-y` or with `config.interactive: false`. In these cases, `--push`, `deploy` and `pages` fill in whatever is missing from the clone's `origin`. Plain `gitpagedocs` without `--push`, however, does not read the clone: the site is only linked to a repository if `--owner` and `--repo` are given.
 
-The `origin` is only used when it points to GitHub. The accepted hosts are `github.com`, `www.github.com` and `ssh.github.com`, in the forms `https://github.com/dono/repo(.git)` and `git@github.com:dono/repo.git`.
+The `origin` is only used when it points to GitHub. The accepted hosts are `github.com`, `www.github.com` and `ssh.github.com`, in the forms `https://github.com/owner/repo(.git)`, `ssh://git@github.com/owner/repo.git` and `git@github.com:owner/repo.git`.
 
 Accepted names contain only letters, numbers, `.`, `_` and `-`. Any other value is refused:
 
@@ -84,10 +84,10 @@ Publishing needs the GitHub owner and repository: pass "--owner <owner> --repo <
 The path is the address folder under which the documentation is served. It comes, in this order:
 
 1. from `--path`;
-2. from the `publishPath` key of `.gitpagedocsconfig`;
-3. from a question in the terminal, whose suggested answer is the configured value:
+2. in a terminal, from a question, whose suggested answer is the configured value:
    - in `gitpagedocs`, the question is `GitHub Publish Path (optional):`;
-   - in `deploy`, the question is `Folder of the site to publish under ("/" is its root):`.
+   - in `deploy`, the question is `Folder of the site to publish under ("/" is its root):`;
+3. without a terminal, from the `publishPath` key of `.gitpagedocsconfig`.
 
 Path rules:
 
@@ -109,7 +109,7 @@ The site address is computed from the owner (always lowercase), the repository a
 | `ada/Ada.GitHub.io` | `docs` | `https://ada.github.io/docs/` |
 | `Ada/someone.github.io` (another owner's `.github.io`) | empty | `https://ada.github.io/someone.github.io/` |
 
-In a terminal, the address is shown as `Site address` before the question about publishing. `deploy` asks for confirmation with `Publish <pasta>/ to <endereço>?`. Each version of the documentation also has its own address, `/v/<versão>/`. For example:
+In a terminal, the address is shown as `Site address` before the question about publishing. `deploy` asks for confirmation with `Publish <folder>/ to <address>?`. Each version of the documentation also has its own address, `/v/<version>/`. For example:
 
 ```text
 https://your-user.github.io/your-repository/docs/v/0.0.22/?lang=en
@@ -119,7 +119,7 @@ https://your-user.github.io/your-repository/docs/v/0.0.22/?lang=en
 
 Publishing is checked **before** any file is written. The check is repeated right before the push, because the clone may have changed while the documentation was being written. The command stops, explaining what to do, in these cases:
 
-- **The folder is inside another git repository.** GitHub only runs the workflow at the root of the repository. The solution is to publish from the root and use `--output <pasta>` to keep the documentation in a subfolder.
+- **The folder is inside another git repository.** GitHub only runs the workflow at the root of the repository. The solution is to publish from the root and use `--output <folder>` to keep the documentation in a subfolder.
 - **The clone is on no branch (detached HEAD).** The solution is to switch to the branch the site is published from with `git switch <branch>`.
 - **The `origin` does not point to GitHub.** The CLI suggests pointing it to the given repository:
   ```bash
@@ -193,18 +193,18 @@ The result is this:
 - the site root redirects to `./docs/`;
 - an unknown address shows the site's 404 page.
 
-During the build, the Next.js base path is `/<repo>` followed by `/<caminho>`. In the `<owner>.github.io` repository, the base path is just `/<caminho>`, because Pages serves that repository at the root of the domain.
+During the build, the Next.js base path is `/<repo>` followed by `/<path>`. In the `<owner>.github.io` repository, the base path is just `/<path>`, because Pages serves that repository at the root of the domain.
 
 ### Folders with other names and the icon
 
 - If the documentation is in a folder other than `gitpagedocs` and that folder does not exist in the push, the workflow fails with this message:
   ```text
-  ::error::The documentation folder <pasta> was not found. Generate the documentation again if it was renamed.
+  ::error::The documentation folder <folder> was not found. Generate the documentation again if it was renamed.
   ```
 - If the layouts folder has a name other than `gitpagelayouts` and does not exist, the workflow only warns (`::warning::`) and uses the official layouts.
 - The site icon is looked up in this order:
   1. `icon.svg` at the project root;
-  2. `<pasta de documentação>/icon.svg`;
+  2. `<documentation folder>/icon.svg`;
   3. the viewer's default icon.
 
 ### When a workflow with that name already exists
@@ -288,7 +288,7 @@ Before publishing, `gitpagedocs doctor` checks the prerequisites:
 | Symptom | Cause | What to do |
 | --- | --- | --- |
 | `Publishing needs the GitHub owner and repository...` | The repository was not given and the `origin` is not on GitHub. | Pass `--owner` and `--repo`, or run in a clone whose `origin` is on GitHub. |
-| `This folder is inside the git repository ...` | The command was run in a subfolder of a repository. | Run at the repository root and use `--output <pasta>`. |
+| `This folder is inside the git repository ...` | The command was run in a subfolder of a repository. | Run at the repository root and use `--output <folder>`. |
 | `This clone is on no branch (detached HEAD)...` | Detached HEAD. | `git switch <branch>` and publish again. |
 | `The origin of this clone is ...` | The `origin` points elsewhere. | Use the `origin`'s `--owner`/`--repo` or `git remote set-url origin https://github.com/<owner>/<repo>.git`. |
 | `This folder is not a git repository...` | There is no `.git` and nobody authorized `git init`. | `git init` and publish again. |
@@ -321,21 +321,21 @@ In the checkout, the `pnpm run gitpagedocs:home` script runs the same command (`
 
 | Option | Effect |
 | --- | --- |
-| `--output <pasta>` | Output folder inside the project. The default is `gitpagedocshome`. The project folder (`.`) is not accepted. |
-| `--path <caminho>` | Path under which the site will be served. Accepts one or more folders made of letters, numbers, `.`, `_` and `-`. |
+| `--output <folder>` | Output folder inside the project. The default is `gitpagedocshome`. The project folder (`.`) is not accepted. |
+| `--path <path>` | Path under which the site will be served. Accepts one or more folders made of letters, numbers, `.`, `_` and `-`. |
 | `--search true\|false` | `true` makes the home page the repository search. `false`, the default, makes it the documentation. |
 
 ### What happens
 
 1. **The output folder is emptied.** If it contains files that are not from a previous generation, recognized by the `README.md` that starts with `# GitPageDocs Home`, the rule is this:
-   - in a terminal, the CLI asks whether to replace everything;
+   - in a terminal, the CLI asks whether to replace everything, unless `config.overwrite` is `true`;
    - without a terminal, the command stops, unless `config.overwrite` is `true` (`gitpagedocs config set config.overwrite true`).
-2. **The starter site is written** to `gitpagedocs/`, with the official layouts.
+2. **The starter site is written** to `gitpagedocs/`, with the official layouts. Documentation that already exists stays in place.
 3. **The viewer is built** with `npx next build frontend`, with these environment variables:
    - `GITHUB_ACTIONS=true`;
    - `GITPAGEDOCS_REPOSITORY_SEARCH`, according to `--search`;
-   - `GITPAGEDOCS_BASE_PATH=/<caminho>`;
-   - `GITPAGEDOCS_PATH=<caminho>`.
+   - `GITPAGEDOCS_BASE_PATH=/<path>`;
+   - `GITPAGEDOCS_PATH=<path>`.
 
    This step takes a few minutes. If `frontend/out/` does not exist at the end, the command stops.
 4. **The output folder is filled** with:

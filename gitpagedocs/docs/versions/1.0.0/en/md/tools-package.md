@@ -1,6 +1,6 @@
 # The shared @gitpagedocs/tools package
 
-`@gitpagedocs/tools` gathers the Git Page Docs domain logic that the viewer (Next.js frontend), the CLI and the MCP server use in common. The AI provider catalog, the credential vault, the documentation password check, safe file access and the documentation prompts all live in this package. Each part exists in a single place, and the three applications import it from here.
+`@gitpagedocs/tools` gathers the Git Page Docs domain logic that the viewer (Next.js frontend), the CLI and the MCP server use in common. The AI provider catalog, the credential vault, the documentation password check, safe file access and the documentation prompts all live in this package. Each part exists in a single place, and each application imports from here what it uses.
 
 The package is published as **TypeScript source code**, with no build step:
 
@@ -39,12 +39,11 @@ flowchart LR
     LOG[logger]
     ERR[errors]
   end
-  FE -->|"web subpaths, ./ai, ./i18n, ./config-format"| tools
-  CLI -->|"barrel '.'"| tools
+  FE -->|"web subpaths, ./ai, ./config-format, ./errors, ./i18n, ./layouts, ./ports"| tools
+  CLI -->|"barrel '.', ./ai, ./config-format, ./errors, ./i18n, ./ports"| tools
   MCP -->|"barrel '.'"| tools
   AI --> PORTS
   CRYPTO --> PORTS
-  SEC --> CRYPTO
   SEC --> PORTS
   DOC --> FS
   DOC --> AI
@@ -59,12 +58,12 @@ Consumers depend on the **ports** (interfaces in `ports/`) and not on the concre
 
 | Subpath | File | Browser-safe | Contents |
 |---|---|---|---|
-| `.` | `src/index.ts` | no | Full barrel: all the modules below, plus `constants`, `platform`, `layouts` and `retrieval` |
+| `.` | `src/index.ts` | no | Full barrel: all the modules below, plus `config`, `constants`, `documentation`, `filesystem`, `logger`, `platform` and `retrieval` |
 | `./ai` | `src/ai/index.ts` | yes | Catalog, registry, factory, provider adapters, credentials from the environment, legacy mapping |
 | `./errors` | `src/errors/index.ts` | yes | `AppError` and subclasses |
 | `./i18n` | `src/i18n/index.ts` | yes | Language bundles |
 | `./config-format` | `src/config-format/index.ts` | yes | Compact configuration format |
-| `./layouts` | `src/layouts/index.ts` | — | Templates fetched from a layout index |
+| `./layouts` | `src/layouts/index.ts` | yes | Templates fetched from a layout index |
 | `./ports` | `src/ports/index.ts` | yes (types only) | Contracts for logger, cache, crypto, security, config and ai |
 | `./crypto/web` | `src/crypto/web.ts` | yes | `WebCryptoService`, `deriveDocAccessKeys`, `verifyDocAccess` |
 | `./security/web` | `src/security/web.ts` | yes | Vault, password gate, `WebStorageVaultStorage`, `redactSecrets` |
@@ -90,7 +89,7 @@ Ports are type-only contracts. Importing `@gitpagedocs/tools/ports` brings in no
 | `config` | `ConfigLoader`, `LoadedConfig`, `ConfigExtension` = `.json`, `.js`, `.ts`, `.xml`, `.txt`, `.ini` |
 | `ai` | `AIProvider`, `ProviderRegistry`, `ProviderFactory`, `ModelRegistry`, `GenerateRequest`, `GenerateResponse`, `StreamResponse`, `AiMessage`, `AiAttachment` |
 
-The sensitive operations that go through the password gate are `generate-docs`, `update-docs`, `analyze-project`, `run-ai`, `deploy` and `run-mcp`.
+The sensitive operations meant for the password gate, which no application uses today, are `generate-docs`, `update-docs`, `analyze-project`, `run-ai`, `deploy` and `run-mcp`.
 
 ## AI (`ai/`)
 
@@ -135,7 +134,7 @@ import { createDefaultFactory, resolveApiKeyFromEnv } from "@gitpagedocs/tools/a
 const provider = createDefaultFactory().create("anthropic");
 const config = { providerId: "anthropic", model: "claude-sonnet-4-6", apiKey: resolveApiKeyFromEnv("anthropic") } as const;
 
-for await (const delta of provider.stream({ messages: [{ role: "user", content: "Olá" }] }, config)) {
+for await (const delta of provider.stream({ messages: [{ role: "user", content: "Hello" }] }, config)) {
   process.stdout.write(delta);
 }
 ```
@@ -178,7 +177,7 @@ Both use PBKDF2-HMAC-SHA-256 with **210,000 iterations** by default (the value c
 `deriveDocAccessKeys` and `verifyDocAccess` implement the double-hash scheme used both by the CLI `password` command and by the site's password screen:
 
 ```text
-privateKey = sha256(senha)       // printed by the CLI, can be shared
+privateKey = sha256(password)       // printed by the CLI, can be shared
 publicKey  = sha256(privateKey)  // stored in config.json
 ```
 
@@ -201,8 +200,8 @@ publicKey  = sha256(privateKey)  // stored in config.json
 
 Persistence is defined by the `VaultStorage` interface (`load`, `save`, `clear`):
 
-- `FileVaultStorage(path)` is used by the CLI and the MCP. It writes the file with mode `0o600` and creates the directory if needed.
-- `WebStorageVaultStorage(storage, key = "gitpagedocs:vault")` is used by the site and writes to a single Web Storage entry (`sessionStorage`).
+- `FileVaultStorage(path)` keeps the vault on disk; today only the tests use it. It writes the file with mode `0o600` and creates the directory if needed.
+- `WebStorageVaultStorage(storage, key = "gitpagedocs:vault")` is used by the site and writes to a single entry: in memory by default, in `sessionStorage` with `aiChatEraseOnLock: false`.
 
 ### Password gate
 
@@ -238,7 +237,7 @@ The factories `createLocalStorageCache(storage, prefix?)` (prefix `gpd:local:`) 
 import { MemoryCache } from "@gitpagedocs/tools";
 
 const cache = new MemoryCache<string>();
-await cache.set("chave", "valor", { ttlMs: 60_000 });
+await cache.set("key", "value", { ttlMs: 60_000 });
 ```
 
 ## Retrieval (`retrieval/`)
@@ -280,7 +279,7 @@ Files referenced in `extends` are merged into the configuration. They are always
 
 ## File system (`filesystem/`)
 
-`FileService(root)` is the only file surface used by the CLI and the MCP. Paths are resolved from the root and cannot leave it. Containment is checked twice: on the lexical path and on the canonical path, after resolving symbolic links. On writes, existing parent directories are validated before the file is created, and the target cannot be a symbolic link. Concurrent path substitutions still require the file system boundaries to be trusted.
+`FileService(root)` is the file surface used by the MCP and, in the CLI, by `docs`. Paths are resolved from the root and cannot leave it. Containment is checked twice: on the lexical path and on the canonical path, after resolving symbolic links. On writes, existing parent directories are validated before the file is created, and the target cannot be a symbolic link. Concurrent path substitutions still require the file system boundaries to be trusted.
 
 | Method | Defaults |
 |---|---|
@@ -301,7 +300,7 @@ The directories ignored during listing are `node_modules`, `.git`, `.next`, `out
 
 ## Documentation (`documentation/`)
 
-`DocumentationService(provider, config)` centralizes the documentation prompts used by the CLI, the MCP and the frontend. `buildRequest(input)` combines a base instruction with an instruction specific to the requested kind and uses `temperature: 0.2` and `maxTokens: 4000`. `generate(input)` returns the produced text.
+`DocumentationService(provider, config)` centralizes the documentation prompts used by the MCP. `buildRequest(input)` combines a base instruction with an instruction specific to the requested kind and uses `temperature: 0.2` and `maxTokens: 4000`. `generate(input)` returns the produced text.
 
 The kinds accepted in `kind` are `readme`, `changelog`, `release-notes`, `api`, `architecture`, `database`, `documentation`, `update`, `analyze-repository`, `analyze-project`, `analyze-source` and `validate`.
 
@@ -338,7 +337,7 @@ log.info("Chamando provedor", { apiKey: process.env.OPENAI_API_KEY });
 
 ## Errors (`errors/`)
 
-Every domain error extends `AppError` and carries a stable `code` and secret-free `details`. The original cause is preserved in `cause`.
+Every domain error, except `ConfigModuleError`, which extends `Error`, extends `AppError` and carries a stable `code` and secret-free `details`. The original cause is preserved in `cause`.
 
 | Class | `code` |
 |---|---|

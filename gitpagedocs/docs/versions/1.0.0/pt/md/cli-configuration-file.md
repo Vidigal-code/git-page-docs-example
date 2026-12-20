@@ -22,9 +22,9 @@ O arquivo começa na pasta do CLI, dentro da pasta pessoal do usuário. O caminh
 
 Três mecanismos mudam esse lugar:
 
-- **`gitpagedocs config path <pasta>`** guarda o arquivo em outra pasta a partir de agora. A pasta do CLI passa a guardar apenas um `location.json`, que registra onde o arquivo está, por exemplo `{ "configFile": "/home/ada/Documents/gitpagedocs/.gitpagedocsconfig" }`. Quando o arquivo volta ao lugar padrão, esse `location.json` é apagado.
+- **`gitpagedocs config path <pasta>`** guarda o arquivo em outra pasta a partir de agora. A pasta do CLI passa a guardar um `location.json`, que registra onde o arquivo está, por exemplo `{ "configFile": "/home/ada/Documents/gitpagedocs/.gitpagedocsconfig" }`. Quando o arquivo volta ao lugar padrão, esse `location.json` é apagado.
 - **`GITPAGEDOCS_CONFIG_DIR`** é uma variável de ambiente que indica outra pasta do CLI. A troca vale apenas para a execução em que a variável está definida.
-- **A primeira execução** (ou `gitpagedocs setup`) pergunta `Folder where .gitpagedocsconfig is saved:`, com a pasta atual já preenchida como resposta.
+- **A primeira execução** (ou `gitpagedocs setup`) pergunta `Folder where .gitpagedocsconfig is saved:`, com a pasta em que ele fica já preenchida como resposta.
 
 O arquivo mantém o nome `.gitpagedocsconfig` em qualquer pasta. A pasta indicada pode ser escrita de três formas:
 
@@ -130,7 +130,7 @@ Todos os problemas de um arquivo são informados de uma vez, cada um sob sua cha
 Fix the file, or run "gitpagedocs config clear" to start again.
 ```
 
-Um arquivo que não é JSON válido também para o comando, com a mesma orientação. `gitpagedocs config clear` funciona mesmo nesse caso. Todos os outros comandos param no arquivo inválido.
+Um arquivo que não é JSON válido também para o comando, com a mesma orientação. `gitpagedocs config clear` funciona mesmo nesse caso. Os comandos que usam as configurações, menos `doctor`, param no arquivo inválido.
 
 ### Gravação
 
@@ -168,9 +168,9 @@ Valores usados quando nem `global` nem o projeto definem a chave:
 | --- | --- |
 | `languages` | `["pt", "en", "es"]` |
 | `paths` | `["."]`, ou seja, o projeto inteiro |
-| `outputDir` | pasta `gitpagedocs` |
+| `outputDir` | pasta `gitpagedocs`, salvo outra declarada em `gitpagedocsconfig.json` |
 | `contextPrompt` | `Write clear technical documentation for this project.` |
-| `layoutsDir` | `gitpagelayouts` |
+| `layoutsDir` | `gitpagelayouts`, salvo outra declarada em `gitpagedocsconfig.json` |
 | `publishPath` | vazio: o site fica na raiz do endereço |
 
 ## Chaves de global e de cada projeto
@@ -184,7 +184,7 @@ As mesmas chaves valem em `global` e em cada entrada de `projects`. Na linha de 
 | `baseUrl` | texto | Endereço de um provedor hospedado em outro lugar, como Ollama ou Azure. | Começa com `http://` ou `https://`. |
 | `languages` | lista | Idiomas das páginas. São escritas no primeiro idioma e traduzidas para os outros. | `pt`, `en`, `es`. `pt` é português do Brasil; `br` e `pt-br` são lidos como `pt`. Os códigos passam para minúsculas e repetições são removidas. |
 | `paths` | lista | O que a IA lê: pastas e arquivos do projeto, uma pasta do GitHub (`https://github.com/<owner>/<repo>/tree/<branch>/<folder>`) ou uma página web. | Pelo menos um item, nenhum vazio. |
-| `outputDir` | texto | Pasta do site, ou caminho do seu `config.json`. | Texto não vazio. `gitpagedocs/config.json` e `gitpagedocs` indicam a mesma pasta. O CLI grava a pasta no formato `<pasta>/config.json`. |
+| `outputDir` | texto | Pasta do site, ou caminho do seu `config.json`. | Texto não vazio. `gitpagedocs/config.json` e `gitpagedocs` indicam a mesma pasta. `gitpagedocs ai` grava a pasta no formato `<pasta>/config.json`. |
 | `contextPrompt` | texto | O que é dito à IA sobre o projeto e sobre a documentação desejada. | Qualquer texto. |
 | `layoutsDir` | texto | Pasta dos layouts locais. | Texto não vazio. |
 | `publishPath` | texto | Pasta do endereço em que o site é publicado: `docs` gera `https://<owner>.github.io/<repo>/docs/`. | Um único nome de pasta, feito de letras, números, `.`, `_` e `-`. São recusados `docs/api`, `.`, `..` e `my docs`. |
@@ -197,11 +197,11 @@ Na linha de comando, estas chaves são escritas como `config.<caminho>`.
 
 | Chave | Padrão | Efeito |
 | --- | --- | --- |
-| `interactive` | `true` | Pergunta no terminal o que a linha de comando deixou de fora. Com `false`, nada é perguntado. A opção `-i`/`--interactive` volta a perguntar numa única execução. |
+| `interactive` | `true` | Pergunta no terminal o que a linha de comando deixou de fora. Com `false`, só `setup` e `password` perguntam. A opção `-i`/`--interactive` volta a perguntar numa única execução. |
 | `autoUpdate` | `true` | Uma vez por dia, no terminal, avisa quando há uma versão mais nova do CLI publicada. |
 | `versionControl` | `true` | Mantém as versões anteriores de uma documentação gerada ao lado da nova. |
-| `backup` | `true` | Antes de substituir algo, copia o conteúdo para `<home>/.gitpagedocs/backups/<project>/`. As cinco cópias mais recentes são mantidas. |
-| `overwrite` | `false` | Substitui uma documentação existente sem perguntar. Sem terminal, só com `true` uma documentação existente é substituída. |
+| `backup` | `true` | Antes de substituir versões da documentação, copia as pastas delas e o `config.json` do site para `<home>/.gitpagedocs/backups/<project>/`. As cinco cópias mais recentes são mantidas. |
+| `overwrite` | `false` | Substitui uma documentação existente sem perguntar. Sem terminal, só com `true` uma documentação existente é substituída. A documentação inicial do CLI é trocada sem perguntar em qualquer caso. |
 
 ### logging
 

@@ -16,15 +16,15 @@ The file starts out in the CLI folder, inside the user's home folder. The path i
 
 | System | Default path |
 | --- | --- |
-| Windows | `C:\Users\<você>\.gitpagedocs\.gitpagedocsconfig` |
-| macOS | `/Users/<você>/.gitpagedocs/.gitpagedocsconfig` |
-| Linux | `/home/<você>/.gitpagedocs/.gitpagedocsconfig` |
+| Windows | `C:\Users\<you>\.gitpagedocs\.gitpagedocsconfig` |
+| macOS | `/Users/<you>/.gitpagedocs/.gitpagedocsconfig` |
+| Linux | `/home/<you>/.gitpagedocs/.gitpagedocsconfig` |
 
 Three mechanisms change this location:
 
-- **`gitpagedocs config path <pasta>`** stores the file in another folder from now on. The CLI folder then only keeps a `location.json`, which records where the file is, for example `{ "configFile": "/home/ada/Documents/gitpagedocs/.gitpagedocsconfig" }`. When the file returns to the default location, this `location.json` is deleted.
+- **`gitpagedocs config path <folder>`** stores the file in another folder from now on. The CLI folder then keeps a `location.json`, which records where the file is, for example `{ "configFile": "/home/ada/Documents/gitpagedocs/.gitpagedocsconfig" }`. When the file returns to the default location, this `location.json` is deleted.
 - **`GITPAGEDOCS_CONFIG_DIR`** is an environment variable that points to a different CLI folder. The change applies only to the run in which the variable is set.
-- **The first run** (or `gitpagedocs setup`) asks `Folder where .gitpagedocsconfig is saved:`, with the current folder already filled in as the answer.
+- **The first run** (or `gitpagedocs setup`) asks `Folder where .gitpagedocsconfig is saved:`, with the folder it is kept in already filled in as the answer.
 
 The file keeps the name `.gitpagedocsconfig` in any folder. The folder can be written in three ways:
 
@@ -40,7 +40,7 @@ When moving the file:
 If `location.json` is damaged, commands stop with the message:
 
 ```text
-<pasta do CLI>/location.json does not say where the configuration is. Delete it to use the default place, then run "gitpagedocs config path <folder>" to choose another.
+<CLI folder>/location.json does not say where the configuration is. Delete it to use the default place, then run "gitpagedocs config path <folder>" to choose another.
 ```
 
 ```mermaid
@@ -130,7 +130,7 @@ All the problems in a file are reported at once, each under its key, so the file
 Fix the file, or run "gitpagedocs config clear" to start again.
 ```
 
-A file that is not valid JSON also stops the command, with the same guidance. `gitpagedocs config clear` works even in this case. All other commands stop at the invalid file.
+A file that is not valid JSON also stops the command, with the same guidance. `gitpagedocs config clear` works even in this case. Commands that use the settings, except `doctor`, stop at the invalid file.
 
 ### Writing
 
@@ -168,14 +168,14 @@ Values used when neither `global` nor the project defines the key:
 | --- | --- |
 | `languages` | `["pt", "en", "es"]` |
 | `paths` | `["."]`, that is, the whole project |
-| `outputDir` | the `gitpagedocs` folder |
+| `outputDir` | the `gitpagedocs` folder, unless `gitpagedocsconfig.json` declares another |
 | `contextPrompt` | `Write clear technical documentation for this project.` |
-| `layoutsDir` | `gitpagelayouts` |
+| `layoutsDir` | `gitpagelayouts`, unless `gitpagedocsconfig.json` declares another |
 | `publishPath` | empty: the site sits at the root of the address |
 
 ## Keys of global and of each project
 
-The same keys apply in `global` and in each entry of `projects`. On the command line, they are written as `global.<chave>` or `project.<chave>`.
+The same keys apply in `global` and in each entry of `projects`. On the command line, they are written as `global.<key>` or `project.<key>`.
 
 | Key | Type | Effect | Accepted values |
 | --- | --- | --- | --- |
@@ -184,24 +184,24 @@ The same keys apply in `global` and in each entry of `projects`. On the command 
 | `baseUrl` | text | Address of a provider hosted elsewhere, such as Ollama or Azure. | Starts with `http://` or `https://`. |
 | `languages` | list | Languages of the pages. They are written in the first language and translated into the others. | `pt`, `en`, `es`. `pt` is Brazilian Portuguese; `br` and `pt-br` are read as `pt`. Codes are lowercased and duplicates are removed. |
 | `paths` | list | What the AI reads: folders and files of the project, a GitHub folder (`https://github.com/<owner>/<repo>/tree/<branch>/<folder>`) or a web page. | At least one item, none empty. |
-| `outputDir` | text | Folder of the site, or path of its `config.json`. | Non-empty text. `gitpagedocs/config.json` and `gitpagedocs` refer to the same folder. The CLI writes the folder in the form `<pasta>/config.json`. |
+| `outputDir` | text | Folder of the site, or path of its `config.json`. | Non-empty text. `gitpagedocs/config.json` and `gitpagedocs` refer to the same folder. `gitpagedocs ai` writes the folder in the form `<folder>/config.json`. |
 | `contextPrompt` | text | What the AI is told about the project and about the documentation wanted. | Any text. |
 | `layoutsDir` | text | Folder of the local layouts. | Non-empty text. |
 | `publishPath` | text | Folder of the address where the site is published: `docs` produces `https://<owner>.github.io/<repo>/docs/`. | A single folder name, made of letters, numbers, `.`, `_` and `-`. `docs/api`, `.`, `..` and `my docs` are rejected. |
 
 ## Keys of config
 
-On the command line, these keys are written as `config.<caminho>`.
+On the command line, these keys are written as `config.<path>`.
 
 ### General behavior
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| `interactive` | `true` | Asks in the terminal for whatever the command line left out. With `false`, nothing is asked. The `-i`/`--interactive` option turns the prompts back on for a single run. |
+| `interactive` | `true` | Asks in the terminal for whatever the command line left out. With `false`, only `setup` and `password` ask. The `-i`/`--interactive` option turns the prompts back on for a single run. |
 | `autoUpdate` | `true` | Once a day, in the terminal, reports when a newer version of the CLI has been published. |
 | `versionControl` | `true` | Keeps the previous versions of a generated documentation alongside the new one. |
-| `backup` | `true` | Before replacing anything, copies the content to `<home>/.gitpagedocs/backups/<project>/`. The five most recent copies are kept. |
-| `overwrite` | `false` | Replaces an existing documentation without asking. Without a terminal, an existing documentation is replaced only with `true`. |
+| `backup` | `true` | Before replacing versions of the documentation, copies their folders and the site's `config.json` to `<home>/.gitpagedocs/backups/<project>/`. The five most recent copies are kept. |
+| `overwrite` | `false` | Replaces an existing documentation without asking. Without a terminal, an existing documentation is replaced only with `true`. The CLI's starter documentation is replaced without asking in any case. |
 
 ### logging
 
@@ -209,7 +209,7 @@ On the command line, these keys are written as `config.<caminho>`.
 | --- | --- | --- |
 | `logging.enabled` | `true` | Records in the day's log file what each command wrote, published or changed, and why a command failed. No API key is recorded. |
 | `logging.level` | `info` | The least important line that goes into the log. Values: `debug`, `info`, `warn`, `error`. With `debug`, every request to the provider is also recorded. |
-| `logging.outputDir` | `logs` | Folder of the log files. Accepts a full path or a folder inside the CLI folder. The files are named `gitpagedocs-<aaaa-mm-dd>.log`. |
+| `logging.outputDir` | `logs` | Folder of the log files. Accepts a full path or a folder inside the CLI folder. The files are named `gitpagedocs-<yyyy-mm-dd>.log`. |
 
 If the log cannot be written, the CLI warns once and the command continues.
 
@@ -240,10 +240,10 @@ If the log cannot be written, the CLI warns once and the command continues.
 | --- | --- |
 | `gitpagedocs config` | In the terminal, opens a menu to change each setting and the location of the file. Without a terminal, prints the configuration like `config show`. |
 | `gitpagedocs config show [--json]` | Shows the file and what a run in this folder uses. |
-| `gitpagedocs config path [pasta]` | Without an argument, prints the path of the file. With a folder, stores the file there. |
+| `gitpagedocs config path [folder]` | Without an argument, prints the path of the file. With a folder, stores the file there. |
 | `gitpagedocs config keys` | Lists all the keys with their meaning. |
-| `gitpagedocs config get <chave>` | Prints the value of a key, or `(not set)` when it is not defined. |
-| `gitpagedocs config set <chave> <valor>` | Writes a key. |
+| `gitpagedocs config get <key>` | Prints the value of a key, or `(not set)` when it is not defined. |
+| `gitpagedocs config set <key> <value>` | Writes a key. |
 | `gitpagedocs config clear` | Deletes the file. |
 | `gitpagedocs setup` | Repeats the questions of the first run. |
 
@@ -272,7 +272,7 @@ gitpagedocs config clear                                  # deletes the file
 - `project.` for the entry of the current folder's project (or the one given with `--project-name`);
 - `config.` for the CLI's behavior, with dots for sublevels, such as `config.ai.timeout`.
 
-An unknown key is rejected with `Unknown setting "<chave>". Run "gitpagedocs config keys" to list them.`
+An unknown key is rejected with `Unknown setting "<key>". Run "gitpagedocs config keys" to list them.`
 
 **Values.** The format depends on the key's type:
 
@@ -306,8 +306,8 @@ After writing, `set` shows the key, the value and the path of the file:
 `config show` prints:
 
 1. the path of the file, with `(not created yet: the defaults are shown)` when it does not exist yet;
-2. the sections `global`, `project <nome>` and `config`;
-3. an `In use for <projeto>` block with the effective values after combining: `provider`, `model`, `languages`, `paths`, `site folder` and `publish path`.
+2. the sections `global`, `project <name>` and `config`;
+3. an `In use for <project>` block with the effective values after combining: `provider`, `model`, `languages`, `paths`, `site folder` and `publish path`.
 
 A project without an entry of its own appears as `(no settings of its own: the ones of global are used)`.
 
@@ -318,7 +318,7 @@ With `--json`, the output is an object `{ "file": ..., "exists": ..., "config": 
 In the terminal, the question `What do you want to configure?` offers these options:
 
 - `Defaults of every project` (`global`)
-- `This project (<nome>)` (`projects`)
+- `This project (<name>)` (`projects`)
 - `How the CLI behaves` (`config`)
 - `Where the configuration is saved`
 - `Show the configuration`
@@ -357,7 +357,7 @@ Because `npm install -g` hides what the install scripts print, the questions app
 
 `config clear` deletes the file:
 
-- In the terminal, it asks for confirmation (`Remove <caminho>?`). Answering no cancels the command, which ends with exit code 130.
+- In the terminal, it asks for confirmation (`Remove <path>?`). Answering no cancels the command, which ends with exit code 130.
 - With `--yes`, it deletes without asking, including a file that cannot be read.
 - Without a file, it reports `There is no configuration file: nothing to clear.`
 

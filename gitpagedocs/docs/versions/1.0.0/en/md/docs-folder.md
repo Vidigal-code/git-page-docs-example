@@ -37,10 +37,10 @@ gitpagedocs/
 Inside each language folder of a version, files are separated by content type. The path of a file always follows the form:
 
 ```text
-gitpagedocs/docs/versions/<versão>/<idioma>/<tipo>/<arquivo>
+gitpagedocs/docs/versions/<version>/<language>/<type>/<file>
 ```
 
-where `<tipo>` is `md`, `html`, `mmd`, `code`, `pdfs`, `audio`, `downloads`, `home` or `links`. For example, the PDF guide included in the current version is at `gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf`.
+where `<type>` is `md`, `html`, `mmd`, `code`, `pdfs`, `audio`, `downloads`, `home` or `links`. For example, the PDF guide included in the current version is at `gitpagedocs/docs/versions/0.0.59/en/pdfs/gitpagedocs-project-guide.pdf`.
 
 Paths written inside the configurations always start with `gitpagedocs/`, even when the folder has another name in your project: in these paths, `gitpagedocs` stands for the documentation folder (see [The gitpagedocsconfig file](#the-gitpagedocsconfig-file)).
 
@@ -65,19 +65,19 @@ The main configuration is looked up in this order, and the first file found is u
 | File | How it is read |
 | --- | --- |
 | `config.json` | JSON |
-| `config.js` | The `export default` (or `module.exports`) literal, read as data |
+| `config.js` | The `export default` literal, read as data |
 | `config.ts` | The `export default` literal, read as data |
 | `config.xml` | XML elements as keys |
-| `config.txt` | `caminho.da.chave = valor` lines |
-| `config.ini` | `chave = valor` lines grouped in `[seções]` |
+| `config.txt` | `path.to.key = value` lines |
+| `config.ini` | `key = value` lines grouped in `[sections]` |
 
 The CLI always writes `config.json`; the other formats are read, but never rewritten by it.
 
-No script is executed. From a `.js`, `.mjs` or `.ts` file, only the literal assigned to `export default` is read, which may come directly, wrapped in a helper function call or through a constant:
+No script is executed, except in the build of the site, which runs the main `config.js` or `config.ts`. From a `.js`, `.mjs` or `.ts` file, only the literal assigned to `export default` is read, which may come directly, wrapped in a helper function call or through a constant:
 
 ```ts
 const config = defineConfig({
-  site: { name: "Meu projeto", defaultLanguage: "pt" },
+  site: { name: "My project", defaultLanguage: "pt" },
 });
 export default config;
 ```
@@ -96,7 +96,7 @@ In all formats, a value that JSON understands (`true`, `10`, `"texto"`, `[...]`)
 Any configuration file can name others in `extends`, with a path or a list of paths. The named files are read and merged in the order they appear, and the file's own keys are applied last. A named file can, in turn, extend others.
 
 ```json
-{ "extends": ["site-base.json", "versions.ini"], "site": { "name": "Meu projeto" } }
+{ "extends": ["site-base.json", "versions.ini"], "site": { "name": "My project" } }
 ```
 
 The merge follows three rules:
@@ -168,7 +168,7 @@ The table shows the values the CLI writes in a new site.
 | `focusMode` | `enabled`, `copyEnabled`, `downloadEnabled`, `sectionNavigationEnabled`, `documentNavigationEnabled`, all `true` | Focus mode |
 | `nestedMenusEnabled` | `true` | Nested or flat menus |
 | `routeGuide` | `true` | Navigation trail (*breadcrumbs*) |
-| `routeGuideBrandPositionDefault` / `routeGuideBrandContainerTopDefault` | `"center"` / `false` | Position of the brand in the trail |
+| `routeGuideBrandPositionDefault` / `routeGuideBrandContainerTopDefault` | `"center"` / `false` | Position of the heading index; with `true` in the second one, it sits above the content |
 | `pdf` | `enabled`, `previewEnabled`, `downloadEnabled`, `openInNewTabEnabled`, all `true` | PDF actions |
 | `accessibility` | `{ enabled: true, narration: { enabled: true, defaultRate: 1, defaultVolume: 1 } }` | Native narration |
 | `footerEnabled`, `footerLinkName`, `footerLinkUrl`, `footerDateMode`, `footerDateCustom` | `true`, `"GitPageDocs"`, link, `"browser"`, `""` | Footer |
@@ -204,7 +204,7 @@ With `reactIcon: false`, the control shows the translated text or the configured
 
 ### `versionControl`: the versions
 
-`versionControl.updateDateFormat` says, for each language, how to show a version's date. The accepted tokens are `yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `HH`, `H`, `mm` and `ss`; text in quotes is copied as is.
+`versionControl.updateDateFormat` says, for each language, how to show a version's date. The accepted tokens are `yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, `HH`, `H`, `mm` and `ss`; text in single quotes is copied as is.
 
 Each item of `versionControl.versions` describes a version:
 
@@ -228,7 +228,7 @@ The version selector only appears when the list has two or more distinct `id`s. 
 
 ## The configuration of a version
 
-Each `docs/versions/<versão>/config.json` says what the version shows: the routes (the pages), the menus that lead to them and the order of the content types. The top-level keys are:
+Each `docs/versions/<version>/config.json` says what the version shows: the routes (the pages), the menus that lead to them and the order of the content types. The top-level keys are:
 
 | Content type | Route list | Menu list | Key in `hierarchyPage` / `hierarchyMenu` |
 | --- | --- | --- | --- |
@@ -270,7 +270,7 @@ A Markdown route links an `id` to one file per language. The corresponding menu 
 
 - the path of a file;
 - `page:<id>`, which opens a route's page;
-- `url:<endereço>`, which opens an address.
+- `url:<address>`, which opens the page of the HTML route that has that `url`.
 
 A menu item can have `submenus`, with no depth limit.
 
@@ -317,11 +317,11 @@ The interface texts are not in `config.json`. They are in one file per language,
 { "site": { "languages": { "en": true, "pt": true, "es": false } } }
 ```
 
-Each language can also indicate its file, with the form `{ "enabled": true, "path": "..." }`. Without a path, the file is `langs/<idioma>.json`. A language file can end in `.json`, `.js`, `.mjs` or `.ts`, and must be inside the repository.
+Each language can also indicate its file, with the form `{ "enabled": true, "path": "..." }`. Without a path, the file is `langs/<language>.json`. A language file can end in `.json`, `.js`, `.mjs`, `.ts`, `.xml`, `.txt` or `.ini`, and must be inside the repository.
 
 A disabled language disappears from the selector, and its texts are not loaded, even if there are pages in it.
 
-Each `langs/<idioma>.json` has two parts:
+Each `langs/<language>.json` has two parts:
 
 - `langmenu`: the texts of the header, the search, the code viewer, the audio player, the AI chat and the documentation password, plus the name of each language for the selector;
 - `translations`: `notFound`, `navigation` and `footer`.
@@ -348,7 +348,7 @@ These commands follow a few rules:
 - The `defaultLanguage` language cannot be removed. Choose another default first.
 - `add` creates the new language's file from the file of an existing language, and adds the new language's name to `langmenu`. A file that already exists, or that is a script, is not overwritten.
 
-To add a language by hand, create `gitpagedocs/langs/<idioma>.json` and add `"<idioma>": true` to `site.languages`.
+To add a language by hand, create `gitpagedocs/langs/<language>.json` and add `"<language>": true` to `site.languages`.
 
 ## The gitpagedocsconfig file
 
@@ -394,10 +394,10 @@ flowchart TD
 In a configuration in the current format, everything in the file stays, including the settings you removed. Only these change:
 
 - the names (`name`, `headerName`, `footerLinkName`) and the links (`projectLink`, `footerLinkUrl`, `rendering`), and only when they remain as an earlier generation wrote them: a value you edited by hand is kept;
-- the source of the layouts (`layoutsConfigPathOfficial`, `layoutsConfigPath`, `layoutsConfigPathTemplates`), when the run chooses the layouts;
+- the source of the layouts (`layoutsConfigPathOfficial`, `layoutsConfigPath`, `layoutsConfigPathTemplates`), when the run chooses the layouts, and the addresses of the official layouts (`layoutsConfigPathOfficialUrl`, `layoutsConfigPathTemplatesOfficial`), if you did not change them;
 - the languages and `defaultLanguage`, when the run writes the documentation with AI.
 
-The texts in `langs/`, the icon and the layouts stay as they are. Missing files are created.
+The texts in `langs/`, the icon and the layouts stay as they are. Missing files are created, except the ones of a layouts folder that already has its `config.json`.
 
 A version list kept in another file, which `config.json` extends, remains in that file.
 
@@ -415,7 +415,7 @@ The `gitpagedocs` command without a subcommand writes the initial site, with the
 
 The version written is the one from the project's `package.json`, or `1.0.0`. In that version's folder, the CLI writes:
 
-- one Markdown file per page and per language, in `<idioma>/md/<slug>.md`;
+- one Markdown file per page and per language, in `<language>/md/<slug>.md`;
 - the version configuration, with one route in `routesMd` and one entry in `menusHeaderMd` per page, in page order. The other lists stay empty, and `pages` is `[]`.
 
 The page files are written before the configuration that lists them, which is written last.
@@ -424,7 +424,7 @@ Languages and versions are handled as follows:
 
 - The languages in which the pages were written are enabled, in that order. The other languages the CLI knows stay registered, but disabled, and the languages you registered stay as they are.
 - The site opens in the documentation's main language, unless you chose another language in which it was also written.
-- The project's earlier versions that the site can still show remain listed after the new one.
+- The project's earlier versions that the site can still show remain listed after the new one if `config.versionControl` is on, which is the default. With it off, they are removed.
 - In a rewritten version entry, what you added stays. Only `path`, `updateDate` and the unchanged links are updated.
 
 Before replacing anything, the run calculates what is lost:

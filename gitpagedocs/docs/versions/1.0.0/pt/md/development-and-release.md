@@ -46,17 +46,17 @@ Todos os scripts ficam no `package.json` da raiz e rodam com `pnpm run <script>`
 | `dev:e2e` | Executa `predev` e inicia o servidor de desenvolvimento com `GITPAGEDOCS_REPOSITORY_SEARCH=false`, que mostra a documentação local. |
 | `dev:e2e:guide` | Executa `predev` e inicia o servidor em modo de busca, com `GITPAGEDOCS_DIST_DIR=.next-guide`. O Playwright usa esse servidor para o guia de introdução. |
 | `clean` | Apaga `frontend/.next`. |
-| `build` | Roda `node cli/index.mjs --no-interactive` para reescrever o site do repositório, copia `icon.svg` e executa `next build frontend`. A exportação para o Pages também precisa do ambiente de build dela. |
-| `start` | Roda `build` (pelo `prestart`) e depois `next start frontend` com a busca de repositórios ligada. |
+| `build` | Roda `node cli/index.mjs --no-interactive` para criar o que falta no site do repositório, copia `icon.svg` e executa `next build frontend`. A exportação para o Pages também precisa do ambiente de build dela. |
+| `start` | Roda `build` (pelo `prestart`) e depois `next start frontend` com a busca de repositórios ligada, em `http://localhost:3000/git-page-docs/`. |
 | `gitpagedocs` | Executa o CLI do checkout: `node cli/index.mjs`. |
 | `gitpagedocs:home` | Executa o CLI com `--home`. |
-| `layouts:sync` | Junta as fontes de `gitpagelayouts/source/layouts/` em `gitpagelayouts/config.json` e compila os presets no CLI. Os detalhes estão em **Temas, layouts e fundos animados**. |
+| `layouts:sync` | Junta as fontes de `gitpagelayouts/source/` em `gitpagelayouts/config.json`, gera `templates/` e a documentação de `gitpagelayouts/` e compila os presets no CLI. Os detalhes estão em **Temas, layouts e fundos animados**. |
 
-Para passar opções ao CLI do checkout, use `--` antes delas:
+Para passar opções ao CLI do checkout, escreva-as depois do nome do script, sem `--`:
 
 ```bash
-pnpm run gitpagedocs -- doctor
-pnpm run gitpagedocs -- config keys
+pnpm run gitpagedocs doctor
+pnpm run gitpagedocs config keys
 ```
 
 O servidor MCP também pode ser iniciado a partir do checkout:
@@ -111,7 +111,7 @@ No `frontend/src`, cada camada só pode importar das camadas abaixo dela e pela 
 No CLI:
 
 - os módulos de `cli/src/{ai,config,info,logging,publish,site,ui,update}` não podem depender de `commands`, `flows`, `program`, `run` nem `main`;
-- `cli/src/flows` não pode depender de um comando.
+- `cli/src/flows` não pode depender de um comando, nem de `program`, `run` ou `main`.
 
 Nos smoke, os scripts de `tools/smoke/` devem usar os contratos estáveis de `cli/contracts`. Eles não devem importar `cli/src`, `cli/data`, `cli/builders` nem `cli/runtime`.
 
@@ -171,7 +171,7 @@ Os testes do CLI executam os comandos de verdade. O que o comando usa de fora é
 | `temp-folder.ts` | o sistema de arquivos | `tempFolder()` cria uma pasta apagada ao fim do teste. `writeFiles`, `readJson` e `readText` leem e escrevem nela. |
 | `documented-site.ts` | dados de exemplo | `siteTarget()` e `documentation()` fornecem um site e uma documentação de duas páginas, em `pt` e `en`. |
 
-Por padrão, `testContext` simula um terminal com uma pessoa (`terminal: true`) e usa a versão `9.9.9` e a data `2026-12-19T12:00:00.000Z`. No lugar do git, usa `noRepository()`: um repositório sem `origin`. O gerador do site inicial também é substituído por uma versão pequena, que escreve só o `config.json` e a configuração da versão mais nova.
+Por padrão, `testContext` simula um terminal com uma pessoa (`terminal: true`) e usa a versão `9.9.9` e a data `2026-12-19T12:00:00.000Z`. No lugar do git, usa `noRepository()`: uma pasta que não é um repositório git. O gerador do site inicial também é substituído por uma versão pequena, que escreve só o `config.json` e a configuração da versão mais nova.
 
 Um teste nesse estilo fica assim (ajuste o caminho de importação à pasta do teste):
 
@@ -249,7 +249,7 @@ pnpm run test:ci     # os oito smoke, como na CI
 | Script | Arquivo | O que verifica |
 | --- | --- | --- |
 | `smoke:cli` | `tools/smoke/cli-smoke.mjs` | Reescreve o site do repositório e confere os artefatos (detalhes abaixo). |
-| `smoke:commands` | `tools/smoke/cli-commands-smoke.mjs` | Executa como processo real todo comando que não pergunta, não publica e não usa a rede, e confere a saída (detalhes abaixo). |
+| `smoke:commands` | `tools/smoke/cli-commands-smoke.mjs` | Executa como processo real todo comando que não pergunta, não publica e não usa a rede, menos `docs` e `config language(s)`, e confere a saída (detalhes abaixo). |
 | `smoke:flags` | `tools/smoke/flag-contract.mjs` | Confere o contrato de opções e comandos do `--help` e as recusas (detalhes abaixo). |
 | `smoke:core` | `tools/smoke/core-selftest.ts` | Criptografia (vetor SHA-256 de `"abc"`, cifrar e decifrar, senha errada), cofre cifrado, mascaramento de segredos no logger e expiração do cache. |
 | `smoke:ai` | `tools/smoke/ai-selftest.ts` | Os 14 provedores do catálogo, a fábrica, o registro de modelos (padrão do Anthropic: `claude-opus-5-5`), o streaming de cada família com um `fetch` falso e os cabeçalhos de autenticação. |
@@ -380,9 +380,9 @@ Esse token expira. Quando expirar, gere outro e atualize o segredo.
 
 ### Lançar uma versão
 
-1. Atualize a versão dos workspaces e as dependências do CLI em `@gitpagedocs/tools` e `@gitpagedocs/mcp`.
+1. Atualize a versão dos workspaces, as dependências entre eles, `cli/contracts/doc-versions.mjs` e o lockfile.
 2. Registre a versão em `CHANGELOG.md`, no formato `## 0.0.59 - 2026-12-20 - título`.
-3. Se os artefatos gerados mudaram, rode `pnpm run baseline:create`.
+3. Rode `pnpm run baseline:create` e copie `gitpagedocs/` para `tools/gitpagedocs/`.
 4. Rode a verificação completa: `typecheck`, `lint`, `test:cov` e `smoke:all`.
 5. Faça push em `main`. O workflow deixa os três pacotes em espera.
 6. Aprove os três em npmjs.com, na aba **Staged Packages** das configurações da conta.

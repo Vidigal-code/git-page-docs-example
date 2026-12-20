@@ -20,12 +20,14 @@ The mode is decided at build time by the `GITPAGEDOCS_REPOSITORY_SEARCH` variabl
 | absent | `true` (GitHub Pages build) | repository search |
 | absent | absent or another value | project documentation |
 
+Even with the search on, the home page shows the documentation when `site.repositorySearchHome` is `false` and in the GitHub Pages builds of projects other than `git-page-docs`.
+
 The publishing workflow that the CLI writes builds a project's site with `GITPAGEDOCS_REPOSITORY_SEARCH=false`, that is, in documentation mode.
 
 To try both modes locally, run at the root of the repository:
 
 ```bash
-pnpm dev        # repository search at http://localhost:3000
+pnpm dev        # repository search at http://localhost:3000/git-page-docs/
 pnpm dev:e2e    # opens the local documentation directly
 ```
 
@@ -39,7 +41,7 @@ GITPAGEDOCS_PATH=
 | Variable | Use |
 | --- | --- |
 | `GITPAGEDOCS_REPOSITORY_SEARCH` | `true` shows the search on the home page; `false` opens the documentation |
-| `GITPAGEDOCS_PATH` | Optional subpath in local development, for example `localhost:3000/<path>` |
+| `GITPAGEDOCS_PATH` | Optional subpath of the address, in local development (`localhost:3000/<path>`) and on GitHub Pages (`/<repo>/<path>`) |
 
 The viewer is always built from the root of the repository. That way the loaders find `gitpagedocs/` through `process.cwd()`.
 
@@ -55,9 +57,10 @@ The labels and help texts of the fields come from the interface texts of the act
 
 The visitor carries the chosen theme over to the target documentation, including light or dark mode, as long as the target's catalog has that theme. If it does not, the default theme and mode configured on the target apply. The pause button for the animated background is in the header of the search page.
 
-Two standalone pages exist in this mode:
+Three standalone pages exist only in this mode:
 
-- `/introduction-guide`, the introduction guide, which only exists in repository search builds;
+- `/introduction-guide`, the introduction guide;
+- `/code-studio`, the editor of code examples;
 - `/source-viewer`, a repository's code browser, described in [Standalone code viewer](#standalone-code-viewer).
 
 The `/ai` AI console is also a standalone route. It has its own page: **AI chat on the site and the /ai console**.
@@ -72,7 +75,9 @@ The `/ai` AI console is also a standalone route. It has its own page: **AI chat 
 | `/{owner}/{repo}/` | Documentation of `owner/repo`, in the default version |
 | `/{owner}/{repo}/v/{version}/` | Documentation of `owner/repo`, in a fixed version |
 | `/v/{version}/` | The project's own documentation, in a fixed version |
-| `/source-viewer/{owner}/{repo}/tree/{branch}/{path}` | Standalone code viewer |
+| `/source-viewer/{owner}/{repo}/tree/{branch}/{path}` | Standalone code viewer (only in search mode) |
+| `/code-studio` | Editor of code examples (only in search mode) |
+| `/introduction-guide` | Introduction guide (only in search mode) |
 | `/ai` | AI console |
 | `/introduction-guide` | Introduction guide (search mode only) |
 
@@ -88,19 +93,20 @@ In the GitHub Pages build, a repository's address is not generated in advance. G
 
 | Parameter | Values | Effect |
 | --- | --- | --- |
-| `lang` | `en`, `pt`, `es` | Language of the interface and content |
+| `lang` | a language of the site, such as `pt` | Language of the interface and content |
 | `theme` | layout id, for example `aurora-dark` | Active theme; always appears in the URL |
 | `modetheme` | `dark`, `light` | Theme mode (legacy; `theme` takes precedence) |
 | `version` | for example `0.0.22` | Version (alternative to the `/v/...` path) |
-| `menu` | `en`, `pt`, `es` | Language used to locate the page; use with `id` or `name` |
+| `menu` | a language of the site, such as `pt` | Language used to locate the page; use with `id` or `name` |
 | `id` | route id, for example `1` | Opens the page by route id |
 | `name` | slug, for example `getting-started` | Opens the page by file name |
-| `mdfull` | `en`, `pt`, `es` | Full-screen Markdown |
-| `htmlfull` | `en`, `pt`, `es` | HTML of a `routesHtml` entry in full screen |
+| `mdfull` | a language of the site, such as `pt` | Full-screen Markdown |
+| `htmlfull` | a language of the site, such as `pt` | HTML of a `routesHtml` entry in full screen |
 | `file` | path, together with `mdfull` or `htmlfull` | File shown in full screen |
-| `videofull` | `en`, `pt`, `es` | Full-screen video |
-| `audiofull` | `en`, `pt`, `es` | Full-screen audio |
+| `videofull` | a language of the site, such as `pt` | Full-screen video |
+| `audiofull` | a language of the site, such as `pt` | Full-screen audio |
 | `slug` | video or audio id, together with `videofull` or `audiofull` | Identifies the media |
+| `only` | `md`, `source-viewer`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home`, `links` | Shows only that content, without the rest of the site; use with `menu` and `id` |
 | `authRoles` | comma-separated list | Roles added to the session (see [Authorized routes](#authorized-routes)) |
 | `#heading-id` | anchor | Scrolls to a Markdown heading |
 
@@ -114,17 +120,17 @@ https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/?lang=en
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&menu=en&id=1
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&menu=en&name=getting-started
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&menu=en&id=1#prerequisites
-https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/getting-started.md
+https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/md/getting-started.md
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?videofull=en&id=8
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?audiofull=en&slug=0w80F8FffQ4
 https://vidigal-code.github.io/git-page-docs/Vidigal-code/git-page-docs/v/0.0.22/?lang=en&theme=aurora-light
 ```
 
-A heading's anchor is the heading text in lowercase, with spaces replaced by `-`. So `## Prerequisites` becomes `#prerequisites`.
+A heading's anchor is the heading text in lowercase, without punctuation and with spaces replaced by `-`. So `## Prerequisites` becomes `#prerequisites`.
 
 ### Full screen from the URL
 
-The `videofull`, `audiofull` and `htmlfull` parameters open the video, audio or HTML in full screen. The viewer requests the browser's native full screen when it is available. Escape or the browser controls close full screen, and the URL is updated. If native full screen is not available or is denied, the same content expands within the page, with a close button, and Escape still works. When opening and closing, the selected file and the same player or iframe instance are kept.
+The `videofull`, `audiofull` and `htmlfull` parameters open the video, audio or HTML in a panel that covers the page. The container's expand button requests the browser's native full screen when it is available. Escape or the browser controls close full screen, and the URL is updated. If native full screen is not available or is denied, the same content expands within the page, with a close button, and Escape still works. When opening and closing, the selected file and the same player or iframe instance are kept.
 
 A container also offers a link to open only that content in a new tab, with the label `openContentOnly` ("Open only this content in a new tab"). When the content cannot be shown, the tab displays the label `contentOnlyUnavailable`.
 
@@ -180,11 +186,11 @@ The sidebar shows the menu built from the version's `menusHeader*`:
 - **Collapsed sidebar.** The sidebar can be collapsed into a narrow rail. On mobile, the menu opens in a drawer.
 - **Navigation lock.** With the lock open, Previous and Next center the active item within the sidebar or drawer, within the available scroll range. Opening the menu, unlocking it or resizing the window also centers the item. The document does not scroll along with the menu. With the lock closed, the menu keeps its position.
 
-Manual scrolling of the menu is preserved between page changes. The lock preference is stored per site.
+With the lock open, each page change centers the active item in the menu again. Between two changes, and with the lock closed, manual scrolling is preserved. The lock preference is stored per site.
 
 ### Previous, Next and back to top
 
-The document footer shows Previous (`DocumentPrevious`, icon `LuChevronLeft`) and Next (`DocumentNext`, icon `LuChevronRight`). They follow the linear order of the menu and skip routes the visitor cannot open. The footer appears when there is more than one destination, and the unavailable direction is disabled.
+The document footer shows Previous (`documentPrevious`, icon `LuChevronLeft`) and Next (`documentNext`, icon `LuChevronRight`). They follow the linear order of the menu and skip routes the visitor cannot open. The footer appears when there is more than one destination, and the unavailable direction is disabled.
 
 The position of the Previous, Next and Back to top group is set in `config.json`:
 
@@ -197,7 +203,7 @@ The position of the Previous, Next and Back to top group is set in `config.json`
 
 ### Quick navigation (Ctrl+K)
 
-Ctrl+K opens a search box with all menu destinations and the items of paginated containers. Choosing a paginated item opens that file in the container it belongs to. The box shows keyboard hints for navigating, selecting and closing with Esc. `site.activeNavigation` independently controls the quick navigation button and the Ctrl+K shortcut.
+Ctrl+K, or ⌘K on macOS, opens a search box with all menu destinations and the items of paginated containers. Choosing a paginated item opens that file in the container it belongs to. The box shows keyboard hints for navigating, selecting and closing with Esc. `site.activeNavigation` independently controls the quick navigation button and the Ctrl+K shortcut.
 
 ### Focus mode
 
@@ -218,12 +224,12 @@ Opening quick navigation, the version links, the information panel or focus mode
 The language, theme, version, focus, Ctrl+K and footer controls use icons by default. Each one is configured in `site.icons` with `tag`, `size`, `colorDark` and `colorLight`. `reactIcon: false` replaces the icon with the translated text. In a compact configuration, omitted values come from `icons.defaults`:
 
 ```json
-{ "site": { "icons": { "defaults": { "reactIcon": true, "size": "22px" }, "VersionSelector": { "reactIcon": false } } } }
+{ "site": { "icons": { "defaults": { "reactIcon": true, "size": "22px" }, "versionSelector": { "reactIcon": false } } } }
 ```
 
 ## Language selector
 
-The language selector appears when more than one language is available. On screens with a mouse, it is a dropdown list that opens on hover; on small screens, it is a centered dialog. It follows the colors of the active theme. Each option shows the language code in uppercase (`EN`, `PT`, `ES`) and the language name.
+The language selector appears when more than one language is available. On screens with a mouse, it is a dropdown list that opens on hover; on small screens, it is a centered dialog. It follows the colors of the active theme. In the list, each option shows the name of the language; in the dialog, its code in uppercase too (`EN`, `PT`, `ES`).
 
 Languages are turned on and off in `site.languages`, in the order they appear in the menu:
 
@@ -262,7 +268,7 @@ The button's appearance is configured in `site.icons.versionLinks`.
 An authorized route only appears to those who meet its requirements: an access key, roles or an external login. The configuration is in each version, in `gitpagedocs/docs/versions/<version>/config.json`, with the `auth` section at the top and an `authorization` field in each route:
 
 ```json
-{ "auth": { "accessKeys": { "docs-key": "open-gitpagedocs-docs" }, "providers": [{ "type": "authjs", "enabled": true, "sessionEndpoint": "/api/auth/session" }, { "type": "jwt", "enabled": true, "tokenStorageKey": "git-page-docs:jwt-token" }] }, "routesMd": [{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/authorized-routes.md" }, "authorization": { "accessKeyId": "docs-key", "requiredRoles": ["maintainer"], "requireExternalAuth": true, "allowedProviders": ["authjs", "jwt"] } }] }
+{ "auth": { "accessKeys": { "docs-key": "open-gitpagedocs-docs" }, "providers": [{ "type": "authjs", "enabled": true, "sessionEndpoint": "/api/auth/session" }, { "type": "jwt", "enabled": true, "tokenStorageKey": "git-page-docs:jwt-token" }] }, "routesMd": [{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/md/authorized-routes.md" }, "authorization": { "accessKeyId": "docs-key", "requiredRoles": ["maintainer"], "requireExternalAuth": true, "allowedProviders": ["authjs", "jwt"] } }] }
 ```
 
 | Key | Effect |
@@ -285,7 +291,7 @@ The check stops at the first reason for denial:
 3. With `requiredRoles`, the session must have **all** the listed roles. The comparison ignores case and leading and trailing spaces.
 4. With `requireExternalAuth: true` or a non-empty `allowedProviders`, at least one provider enabled in `auth.providers` must be authenticated. If `allowedProviders` has items, one of those authenticated providers must be in the list.
 
-When clicking a route with an access key that has not been unlocked yet, the browser asks for the key (label `authEnterAccessKeyFor`, "Enter access key for '{accessKeyId}':"). If the key is correct, the id is saved in `localStorage` under `git-page-docs:route-auth:keys:<site-name>` and the route opens. For any other denial, an alert shows the reason:
+The menu hides the routes the visitor cannot open. When a link of the cover opens a route with an access key that has not been unlocked yet, the browser asks for the key (label `authEnterAccessKeyFor`, "Enter access key for '{accessKeyId}':"). If the key is correct, the id is saved in `localStorage` under `git-page-docs:route-auth:keys:<site-name>` and the route opens. For any other denial, an alert shows the reason:
 
 | Reason | Label in `langmenu` |
 | --- | --- |
@@ -340,7 +346,7 @@ The command works like this:
 The password itself is never stored. The result in `config.json` looks like this:
 
 ```json
-{ "site": { "docsAccess": { "enabled": true, "publicKey": "<sha256 da chave privada>" } } }
+{ "site": { "docsAccess": { "enabled": true, "publicKey": "<sha256 of the private key>" } } }
 ```
 
 ### What the visitor sees

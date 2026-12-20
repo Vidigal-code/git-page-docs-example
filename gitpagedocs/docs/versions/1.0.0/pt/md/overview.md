@@ -25,7 +25,7 @@ gitpagedocs/
     └── <idioma>/...                 # as páginas Markdown (e outros arquivos) de cada idioma
 ```
 
-O `config.json` da raiz também pode ser escrito como `config.js` ou `config.ts`. Quando existem os três, o visualizador lê nesta ordem: `config.json`, `config.js`, `config.ts`.
+O `config.json` da raiz também pode ser escrito em outros formatos. O visualizador lê o primeiro arquivo que encontra, nesta ordem: `config.json`, `config.js`, `config.ts`, `config.xml`, `config.txt`, `config.ini`.
 
 Com a opção `--layoutconfig`, o CLI também cria os layouts locais na raiz do repositório, ao lado de `gitpagedocs/`:
 

@@ -1,6 +1,6 @@
 # Page content: Markdown, HTML, video, audio and other containers
 
-A documentation page is one or more **containers**. Each container shows one type of content: a Markdown document, an HTML page, a video, an audio track, a PDF, a Mermaid diagram, a program, a list of downloads, a list of links, a cover or the source code viewer. This page describes how to declare each type in a version's configuration (`gitpagedocs/docs/versions/<versão>/config.json`) and the features common to all of them: ordered blocks, pagination, the back-to-top button and markers.
+A documentation page is one or more **containers**. Each container shows one type of content: a Markdown document, an HTML page, a video, an audio track, a PDF, a Mermaid diagram, a program, a list of downloads, a list of links, a cover or the source code viewer. This page describes how to declare each type in a version's configuration (`gitpagedocs/docs/versions/<version>/config.json`) and the features common to all of them: ordered blocks, pagination, the back-to-top button and markers.
 
 The overall folder structure and the `config.json` keys are in "The gitpagedocs/ folder: config.json, languages, versions and pages". Authorized routes and URL parameters are in "The site viewer: search, navigation, languages and password".
 
@@ -18,11 +18,11 @@ Each content type has a **route collection** in the version's configuration. A r
 | `routesMmd` | Mermaid diagram | `mmd` |
 | `routesCode` | Code | `code` |
 | `routesDownloads` | Downloads | `downloads` |
-| `routesLinks` | Links | — |
-| `routesHome` | Cover | — |
+| `routesLinks` | Links | `links` |
+| `routesHome` | Cover | `home` |
 | `routesSourceViewer` | Source code viewer | `sourceViewer` |
 
-Routes of different types that share the same `id` appear on the **same page**. The order of the containers on that page comes from `hierarchyPage`, written in the Markdown route; the order of the menu sections comes from `hierarchyMenu`:
+Routes of different types that share the same `id` appear on the **same page**. The order of the containers on that page comes from `hierarchyPage`, written in any route of the page or, for all the pages, in the configuration of the version; the order of the menu sections comes from `hierarchyMenu`:
 
 ```json
 { "id": 5, "hierarchyPage": { "video": 0, "md": 1, "sourceViewer": 2, "html": 3, "audio": 4 } }
@@ -32,13 +32,13 @@ This is how the *Introduction to Git* page (`id=5`) shows a video above the Mark
 
 ```mermaid
 flowchart LR
-  M["menusHeader*<br/>pathClick: page:id"] --> P["Página com o id"]
+  M["menusHeader*<br/>pathClick: page:id"] --> P["Page with the id"]
   R["routesMd / routesHtml / routesVideo /<br/>routesAudio / routesPdf / routesMmd /<br/>routesCode / routesDownloads /<br/>routesLinks / routesHome / routesSourceViewer"] --> P
-  H["hierarchyPage"] -->|ordem dos contêineres| P
-  B["pages[].blocks"] -->|ordem explícita| P
-  P --> C1["Contêiner Markdown"]
-  P --> C2["Contêiner HTML"]
-  P --> C3["Contêiner de mídia, PDF, Mermaid, código..."]
+  H["hierarchyPage"] -->|container order| P
+  B["pages[].blocks"] -->|explicit order| P
+  P --> C1["Markdown container"]
+  P --> C2["HTML container"]
+  P --> C3["Media, PDF, Mermaid, code container..."]
   S["site.containerPagination<br/>site.containerBackToTop<br/>site.markdownMarkers"] --> C1
   S --> C2
   S --> C3
@@ -46,14 +46,14 @@ flowchart LR
 
 ### Title and description of each route
 
-Every content route accepts `layout.title` and `layout.description`, each with `placement` (`outside` or `inside` the container) and `position` (`before` or `after` the content):
+Every content route, except the cover and the source viewer, accepts `layout.title` and `layout.description`, each with `placement` (`outside` or `inside` the container) and `position` (`before` or `after` the content):
 
 ```json
 { "id": 23, "layout": { "title": { "placement": "outside", "position": "before" }, "description": { "placement": "inside", "position": "after" } } }
 ```
 
 - In Markdown, the configured title and description always stay outside the rendered document; the before/after position is respected. Headings written inside the Markdown still belong to the document.
-- HTML, video, audio and PDF accept both placements.
+- HTML, video, audio, PDF, Mermaid, code, downloads and links accept both placements.
 - `titleIsVisible`, `descriptionIsVisible`, alignment and styles still apply. Without `layout`, the presentation does not change.
 - Shared values can go in `routeDefaults`; an explicit `layout` on the route replaces the entire `routeDefaults` object.
 
@@ -62,7 +62,7 @@ Every content route accepts `layout.title` and `layout.description`, each with `
 `routesMd` routes point to one `.md` file per language in `path`:
 
 ```json
-{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/authorized-routes.md", "pt": "gitpagedocs/docs/versions/0.0.22/pt/authorized-routes.md", "es": "gitpagedocs/docs/versions/0.0.22/es/authorized-routes.md" } }
+{ "id": 6, "path": { "en": "gitpagedocs/docs/versions/0.0.22/en/md/authorized-routes.md", "pt": "gitpagedocs/docs/versions/0.0.22/pt/md/authorized-routes.md", "es": "gitpagedocs/docs/versions/0.0.22/es/md/authorized-routes.md" } }
 ```
 
 What the Markdown container offers:
@@ -70,9 +70,9 @@ What the Markdown container offers:
 - **GitHub-flavored Markdown**: tables, task lists, strikethrough and autolinks. The rendered HTML is sanitized before it is displayed: scripts, unsafe link schemes and executable attributes are removed. Tables and code blocks scroll inside narrow containers.
 - **Syntax highlighting**: fenced blocks with a supported language, such as `json`, use Shiki, with colors that follow the active theme. Blocks without a language, with an unsupported language or that are too large stay as plain text.
 - **Diagrams**: fenced blocks marked `mermaid` (or `mmd`) become diagrams; see [Mermaid](#mermaid-diagrams).
-- **Copy and download**: next to the fullscreen button, one button copies the original `.md` text and another downloads it as `<arquivo>.md`, in the language being read. The labels come from `gitpagedocs/langs/<lang>.json`: `mdCopyLabel`, `mdCopiedLabel`, `mdCopyErrorLabel`, `mdDownloadLabel`.
-- **Fullscreen**: `?mdfull=<lang>&file=<caminho do .md>`, for example `?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/getting-started.md`.
-- **Anchors**: `#id-do-título` scrolls to a heading. The anchor is the heading in lowercase, with spaces replaced by `-` (`#prerequisites` for `## Prerequisites`).
+- **Copy and download**: next to the fullscreen button, one button copies the original `.md` text and another downloads it as `<file>.md`, in the language being read. The labels come from `gitpagedocs/langs/<lang>.json`: `mdCopyLabel`, `mdCopiedLabel`, `mdCopyErrorLabel`, `mdDownloadLabel`.
+- **Fullscreen**: `?mdfull=<lang>&file=<path of the .md>`, for example `?mdfull=en&file=gitpagedocs/docs/versions/0.0.22/en/md/getting-started.md`.
+- **Anchors**: `#heading-id` scrolls to a heading. The anchor is the heading in lowercase, without punctuation and with spaces replaced by `-` (`#prerequisites` for `## Prerequisites`).
 - **Contrast**: text, links, muted text and inline code keep a contrast of at least 4.5:1 across the 254 themes.
 
 Markdown does not embed videos: a video is only played by a video container.
@@ -111,7 +111,7 @@ A **marker** highlights a phrase or an HTML element inside the rendered Markdown
 | --- | --- |
 | `id` | Required, non-empty and unique within the route's list |
 | `text` | Exact, case-sensitive phrase in the visible text; may span inline formatting |
-| `selector` | CSS selector for an element of this Markdown, such as `blockquote`, `td` or `#exemplo` |
+| `selector` | CSS selector for an element of this Markdown, such as `blockquote`, `td` or `#example` |
 | `occurrence` | Which occurrence to use, counting from `1`; default: the first |
 | `label` | Table of contents text; without it, the `id` is used |
 | `style` | Optional CSS colors `background`, `color` and `outlineColor` |
@@ -123,7 +123,7 @@ A **marker** highlights a phrase or an HTML element inside the rendered Markdown
 
 ## HTML
 
-`routesHtml` routes show an HTML page in an iframe. The scaffold includes the localized DOOM example (route 29, `doom.html` files in each language). The fullscreen view of an HTML route opens with `?htmlfull=<lang>&file=<caminho>`.
+`routesHtml` routes show an HTML page in an iframe. The scaffold includes the localized DOOM example (route 29, `doom.html` files in each language). The fullscreen view of an HTML route opens with `?htmlfull=<lang>&file=<path>`.
 
 - Inline HTML pages from a **visited repository** run isolated from the site, without its storage or the reader's session.
 - HTML pages from the repository the site was built from belong to the site itself and are not isolated; they are read at the commit the site was built from.
@@ -146,9 +146,9 @@ A **marker** highlights a phrase or an HTML element inside the rendered Markdown
 }
 ```
 
-- Fullscreen: `?videofull=<lang>&id=<id da rota>` or `?videofull=<lang>&slug=<id do vídeo>`.
+- Fullscreen: `?videofull=<lang>&id=<route id>` or `?videofull=<lang>&slug=<video id>`.
 - `"muted": true` inside `video` makes the video start without sound (YouTube `mute=1`, Vimeo `muted=1`, native `muted`) and leaves it out of the exclusive playback rule, so it can play while the radio or an audio track explains the picture.
-- A route can have `authorization`: the scaffold's routes `id=8` to `id=10` require login (`requireExternalAuth`) and stay out of the menu until the visitor signs in; route `id=11`, without `authorization`, is always visible.
+- A route can have `authorization`: the routes `id=8` to `id=10` of the official example require login (`requireExternalAuth`) and stay out of the menu until the visitor signs in; route `id=11`, without `authorization`, is always visible.
 
 ## Audio
 
@@ -158,7 +158,7 @@ A legacy inline audio associated with a Markdown route does not become an extra 
 
 ### Local media files
 
-When Next.js runs and builds, PDFs and supported native audio and video files inside `gitpagedocs/` are copied to the public assets, respecting the Pages subpath. Files outside that folder must already be in `frontend/public/` or available over HTTP(S). Routes from a remote repository resolve native media through the repository's raw address.
+When Next.js runs and builds, PDFs and supported native audio and video files inside `gitpagedocs/`, and everything in `downloads` and `home` folders, are copied to the public assets, respecting the Pages subpath. Files outside that folder must already be in `frontend/public/` or available over HTTP(S). Routes from a remote repository resolve native media through the repository's raw address.
 
 ### Exclusive playback
 
@@ -193,7 +193,7 @@ With `site.mediaExclusivePlayback` (default `true` in `gitpagedocs/config.json`)
 - Preview, download and new tab require CORS permission for external files. Opening in a new tab does not navigate to the repository's raw URL.
 - With preview turned off, the first download or new-tab action loads the PDF; the bytes are cached. File errors, network errors and blocked pop-ups are reported, without silently falling back to the raw URL.
 - The action icons are independent: `site.icons.pdfDownload` (default `LuDownload`) and `site.icons.pdfOpenInNewTab` (default `LuExternalLink`).
-- The CLI includes the actual project guide PDF in each generated version, at `en/gitpagedocs-project-guide.pdf`; the example route points all three languages to it.
+- The CLI includes the actual project guide PDF in each generated version, at `en/pdfs/gitpagedocs-project-guide.pdf`; the example route points all three languages to it.
 
 ## Mermaid diagrams
 
@@ -203,9 +203,9 @@ Mermaid has two forms on the site.
 
 ```mermaid
 flowchart LR
-  A[Escrever a página] --> B{Precisa de diagrama?}
-  B -- sim --> C[Adicionar um bloco mermaid]
-  B -- não --> D[Publicar]
+  A[Write the page] --> B{Does it need a diagram?}
+  B -- yes --> C[Add a mermaid block]
+  B -- no --> D[Publish]
   C --> D
 ```
 
@@ -258,7 +258,7 @@ Scenarios are named walkthroughs of the diagram, played step by step with play, 
 | `steps[].nodes` / `steps[].edges` | Node ids and `origem->destino` connections, as written in the diagram |
 | `steps[].selectors` | CSS selectors in the drawn diagram, for types without node ids |
 | `steps[].status` | `active` (default), `success`, `failure` or `warning` |
-| `details.<id do nó>` | Text, or `title` and `text`, opened by a question mark in the node's corner (up to 5000 characters) |
+| `details.<node id>` | Text, or `title` and `text`, opened by a question mark in the node's corner (up to 5000 characters) |
 
 With `"editable": true` on the route, the reader edits the diagram on the page (in a form or by dragging blocks, with undo/redo); copy and download use the edited version, and nothing is saved to the site. The diagram supports zoom from 25% to 800%, Ctrl + scroll (⌘ on macOS), arrow keys to pan, `+`/`-` to zoom and `0` to fit everything.
 
@@ -282,7 +282,7 @@ A `routesCode` route opens a small development environment: the program with col
 
 | Route key | What it does |
 | --- | --- |
-| `path` | Source file (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.ts`, `.js`, `.go`, `.c`) or configuration (`.json`, `.xml`, `.config.js`, `.config.ts`, `.txt`, `.ini`) |
+| `path` | Source file (`.java`, `.rs`, `.py`, `.cs`, `.cpp`, `.cc`, `.cxx`, `.hpp`, `.ts`, `.js`, `.mjs`, `.go`, `.c`, `.h`) or configuration (`.json`, `.xml`, `.config.js`, `.config.mjs`, `.config.ts`, `.txt`, `.ini`) |
 | `editable` | `true` lets the reader change the program, the input and the expected output; nothing is saved |
 | `runner.url` | Service that runs the programs (HTTPS, or HTTP on `localhost`) |
 | `runner.timeoutMs` | Maximum time for one run, from 1000 to 60000 (default 10000) |
@@ -298,13 +298,13 @@ The configuration file adds input, expected output and steps:
 
 - `file` points to the source file (the extension sets the language); `source` and `language` write the program inside the configuration.
 - `debug.steps` has one entry per stop: `line`, `variables`, `stack`, `output` and `note`. `debug.breakpoints` are the initial stop lines.
-- JavaScript runs in the browser, in a worker terminated after the allowed time, with `input`, `readLine()` and a `console` that prints to the Output panel. The other languages run on the `runner.url` service, which receives and responds in the format of the Piston execution engine:
+- JavaScript runs in the browser, in a worker terminated after the allowed time, with `input`, `readLine()` and a `console` that prints to the Output panel. The other languages, and JavaScript too when `runner.url` is set, run on the `runner.url` service, which receives and responds in the format of the Piston execution engine:
 
 ```json
 { "language": "python", "version": "*", "files": [{ "name": "code-sum.py", "content": "print(6)" }], "stdin": "3\n" }
 ```
 
-Without a service, those languages show the program, the expected output and the steps. The viewer's `/code-studio` page builds an example from scratch and downloads the configuration (`code-<linguagem>.json`) to save in `gitpagedocs/docs/versions/<versão>/<idioma>/code/`.
+Without a service, those languages show the program, the expected output and the steps. The `/code-studio` page, which only exists in the viewer's search mode, builds an example from scratch and downloads the configuration (`code-<language>.json`) to save in `gitpagedocs/docs/versions/<version>/<language>/code/`.
 
 ## Downloads
 
@@ -335,7 +335,7 @@ The file referenced in `path` describes the columns, the shared button and the i
     { "title": "From another site", "url": "https://example.com/files/manual.rar" } ] }
 ```
 
-An item uses `file` (a local file, with optional `fileName` for the saved name) or `url` (a file on another site). The same configuration can be written in XML (`<downloads columns="2">` with `<button>` and `<item>` elements), as a `.ts` module with `export default`, or in `.txt`/`.ini`.
+An item uses `file` (a local file, with optional `fileName` for the saved name) or `url` (a file on another site). The same configuration can be written in XML (`<downloads columns="2">` with `<button>` and `<item>` elements), as a `.config.js`, `.config.mjs` or `.config.ts` module with `export default`, or in `.txt`/`.ini`.
 
 ## Links
 
@@ -368,7 +368,7 @@ A GitHub-style viewer can appear inside the documentation through `routesSourceV
 { "id": 7, "sourceViewer": true, "sourceViewerPath": "https://github.com/Vidigal-code/git-page-docs/tree/main" }
 ```
 
-In the scaffold, it is route `id=7`. The viewer also exists as a site route of its own, `/source-viewer/<owner>/<repo>/tree/<branch>/<caminho>`, with a back button (the `langmenu` key `sourceViewerBackLabel`) that returns to the site root while keeping the theme. Markdown previews inside it draw Mermaid diagrams.
+In the scaffold, it is route `id=7`. In search mode, the viewer also exists as a site route of its own, `/source-viewer/<owner>/<repo>/tree/<branch>/<path>`, with a back button (the `langmenu` key `sourceViewerBackLabel`) that returns to the site root while keeping the theme. Markdown previews inside it draw Mermaid diagrams.
 
 ## Configuration in text and in multiple files
 
@@ -418,7 +418,7 @@ Then create a menu entry with `"pathClick": "page:39"` in each language.
 
 - `pages[].id` is an integer that cannot match the id of an existing route; if it does, the page is ignored and the route is preserved.
 - `blocks[].id` is a non-empty string, unique within the page. Two blocks can use the same `routeId`.
-- `type` is exactly `md`, `html`, `video`, `audio` or `pdf`; `routeId` picks a route from that type's collection.
+- `type` is exactly `md`, `html`, `video`, `audio`, `pdf`, `mmd`, `code`, `downloads`, `home` or `links`; `routeId` picks a route from that type's collection.
 - The array order is the display order, independent of `hierarchyPage`.
 - Each block uses its route's options (source, translation, dimensions, PDF actions, media controls, authorization). For different options on the same file, define two routes with the same path and different ids.
 - The version's `pages` replaces the root array; `[]` clears the list. Invalid definitions and nonexistent references are ignored without blocking the other pages; duplicate ids keep the first valid entry.

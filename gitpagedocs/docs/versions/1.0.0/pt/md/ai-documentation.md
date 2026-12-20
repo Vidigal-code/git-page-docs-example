@@ -6,7 +6,7 @@ O Git Page Docs pode pedir a um modelo de IA que escreva a documentação de um 
 2. O modelo **escreve** cada página a partir dos arquivos que o plano indicou para ela, no primeiro idioma.
 3. O modelo **traduz** cada página para os demais idiomas.
 
-Esta página explica quais provedores e modelos podem ser usados, como a chave de API é obtida e protegida, o que é lido e o que nunca é enviado a um modelo, os limites das requisições e como cada etapa funciona.
+Esta página explica quais provedores e modelos podem ser usados, como a chave de API é obtida e protegida, o que é lido e o que fica de fora, os limites das requisições e como cada etapa funciona.
 
 ## Comandos que documentam com IA
 
@@ -17,7 +17,7 @@ gitpagedocs document folder src/api  # documenta uma pasta em vez dos caminhos s
 gitpagedocs document --push          # escreve e depois publica
 ```
 
-- `gitpagedocs ai` faz as perguntas uma a uma, salva as respostas como configurações do projeto em `.gitpagedocsconfig` e depois escreve a documentação. No fim, oferece publicar. Sem terminal, escreve com as configurações como estão.
+- `gitpagedocs ai` faz as perguntas uma a uma, salva as respostas como configurações do projeto em `.gitpagedocsconfig` e depois escreve a documentação. Antes de pedir a chave, oferece publicar, se o repositório for conhecido. Sem terminal, escreve com as configurações como estão.
 - `gitpagedocs document` escreve com as configurações salvas e não pergunta nada sobre elas. Ele só publica com `--push`.
 - Os escopos substituem os caminhos salvos apenas nessa execução:
   - `document repo` ou `document:repo` documenta o projeto inteiro (`.`);
@@ -25,7 +25,7 @@ gitpagedocs document --push          # escreve e depois publica
   - `document folder <caminho>` ou `document:folder <caminho>` documenta uma pasta.
 
   No terminal, quando o caminho falta, o CLI pergunta `File to document:` ou `Folder to document:`. Sem terminal, o comando para e pede `gitpagedocs document:<file|folder> <path>`.
-- O comando `gitpagedocs` sem subcomando também escreve com IA quando a pessoa escolhe um provedor e informa a chave. Com "No AI", ou com a chave vazia, ele escreve o site inicial.
+- O comando `gitpagedocs` sem subcomando também escreve com IA quando a pessoa escolhe um provedor e informa a chave. Com "No AI", ou com a chave vazia e sem a variável de ambiente do provedor, ele escreve o site inicial.
 
 As perguntas de `gitpagedocs ai`, em ordem:
 
@@ -97,7 +97,7 @@ A chave serve apenas para a execução corrente e **nunca é gravada**: nem em `
 
 ### Como ela é obtida
 
-- **Com uma pessoa no terminal:** o CLI pede a chave em um campo mascarado, a cada execução de um comando de IA (`gitpagedocs`, `ai`, `document`, `chat`). A pergunta é `<Provedor> API key:`. Quando a variável de ambiente do provedor está definida, a pergunta termina com `(Enter uses <VARIÁVEL>)`, e Enter usa o valor dela. Uma resposta vazia sem variável definida recebe o aviso `A key is needed. It stays in memory and is never saved.`
+- **Com uma pessoa no terminal:** o CLI pede a chave em um campo mascarado, a cada execução de um comando de IA (`gitpagedocs`, `ai`, `document`, `chat`). A pergunta é `<Provedor> API key:` (no `gitpagedocs`, `GitHub IA API-KEY (optional):`, que aceita uma resposta vazia). Quando a variável de ambiente do provedor está definida, a pergunta termina com `(Enter uses <VARIÁVEL>)`, e Enter usa o valor dela. Uma resposta vazia sem variável definida recebe o aviso `A key is needed. It stays in memory and is never saved.`
 - **Sem terminal** (CI, pipe, `--no-interactive`): o CLI lê a chave da primeira variável preenchida do provedor, na ordem da tabela acima. Sem nenhuma, o comando para com a mensagem: `<Provedor> needs a key: set <VARIÁVEL> for this run.`
 - **Provedores sem chave**, como o Ollama, não fazem a pergunta.
 
@@ -108,7 +108,7 @@ ANTHROPIC_API_KEY=... gitpagedocs document --no-interactive
 
 ### Como ela é protegida
 
-- Assim que é obtida, a chave é selada em memória com AES-256-GCM, sob uma chave aleatória de uso único. Ela é decifrada apenas no momento de montar cada requisição.
+- Assim que é obtida, a chave é selada em memória com AES-256-GCM, sob uma chave aleatória de uso único. Ela é decifrada apenas ao montar cada requisição e ao apagá-la do que vai para o log e para a tela.
 - O objeto selado aparece como `[redacted]` quando é convertido em texto, serializado em JSON ou inspecionado. Ao final, o material da chave é preenchido com zeros.
 - Se o provedor ecoar a chave em uma mensagem de erro, o valor é substituído por `[redacted]` antes de a mensagem ser exibida.
 - Todo provedor recebe a chave em um cabeçalho da requisição, nunca na URL. O Google Gemini a recebe em `x-goog-api-key`.
@@ -122,7 +122,7 @@ A chave `paths` do projeto lista o que o modelo lê. Sem ela, o projeto inteiro 
 | --- | --- | --- |
 | Pasta ou arquivo do projeto | `src`, `README.md` | Do disco, relativo à pasta do projeto |
 | Repositório, pasta ou arquivo do GitHub | `https://github.com/<owner>/<repo>/tree/<branch>/<folder>` | Pela API do GitHub, sem clonar |
-| Página da web | qualquer endereço `http(s)://` que não seja do GitHub | Baixada uma vez e convertida em texto |
+| Página da web | qualquer outro endereço `http(s)://`, inclusive issues e wikis do GitHub | Baixada uma vez e convertida em texto |
 
 ```bash
 gitpagedocs config set project.paths src,https://github.com/owner/repo/tree/main/docs
@@ -158,7 +158,9 @@ A página precisa ser texto: conteúdo `text/*`, JSON, XML, JavaScript, YAML ou 
 
 Toda requisição a uma fonte remota se identifica como `gitpagedocs-cli` e é abandonada após 30 segundos sem resposta.
 
-## Fontes: o que nunca é enviado a um modelo
+## Fontes: o que fica de fora
+
+Isto vale para o que o CLI encontra ao percorrer uma pasta ou um repositório. Um arquivo indicado diretamente só é recusado por conter credenciais ou, no projeto, por tamanho.
 
 **Pastas ignoradas:** `node_modules`, `.git`, `.next`, `.turbo`, `.cache`, `.venv`, `__pycache__`, `out`, `dist`, `build`, `coverage`, `prebuilt`, `vendor`, `test-results`, `playwright-report`, a pasta da documentação e a pasta de layouts.
 
@@ -184,7 +186,7 @@ Os limites ficam em `config.ai` do `.gitpagedocsconfig`:
 
 | Chave | Efeito |
 | --- | --- |
-| `temperature` | Temperatura enviada ao modelo. Se o provedor recusar a temperatura (erro 400 que a menciona), ela deixa de ser enviada pelo resto da execução |
+| `temperature` | Temperatura enviada ao modelo, exceto aos Claude recentes, como `claude-opus-5-5`, que não a aceitam. Se o provedor recusar a temperatura (erro 400 que a menciona), ela deixa de ser enviada pelo resto da execução |
 | `timeout` | Milissegundos de silêncio que uma requisição pode ter. Cada trecho recebido reinicia a contagem. Quando o tempo se esgota, a requisição é interrompida e pode ser reenviada |
 | `maxRetries` | Quantas vezes uma requisição que falhou por motivo passageiro é reenviada |
 | `contextChars` | Caracteres de fontes que uma requisição leva |
@@ -208,7 +210,8 @@ Uma requisição não é reenviada quando:
 
 - o provedor pede uma espera maior que 120 segundos;
 - a pessoa interrompeu a requisição;
-- parte da resposta já foi exibida na tela.
+- parte da resposta já foi exibida na tela;
+- o provedor avisa que repetir não adianta (`x-should-retry: false`).
 
 Uma falha de conexão com um provedor sem chave, como o Ollama, aparece em uma linha que sugere verificar se o programa está rodando.
 
@@ -275,7 +278,7 @@ Uma página que o modelo se recusa a escrever é deixada de fora, citada em uma 
 
 ### As traduções
 
-Cada página é traduzida para cada idioma além do primeiro (`pt` é português do Brasil; `br` e `pt-br` são equivalentes). O tradutor mantém sem alteração os blocos de código, o código inline, os comandos, os nomes de arquivo, os endereços, os identificadores e os nomes de produto. Ele não acrescenta nem remove nada.
+Cada página é traduzida para cada idioma além do primeiro (`pt` é português do Brasil; `br` e `pt-br` são equivalentes). O tradutor mantém sem alteração os blocos de código, o código inline, os comandos, os nomes de arquivo, os endereços, os identificadores e os nomes de produto. Dentro do código, traduz só os comentários, os marcadores e o texto dos diagramas. Ele não acrescenta nem remove nada.
 
 Uma página que não pôde ser traduzida permanece no idioma principal nesse idioma, e uma nota avisa.
 
@@ -294,7 +297,7 @@ No final, o CLI informa quantas páginas foram escritas e em quais idiomas, e mo
 
 ## Conversar com o mesmo modelo: `gitpagedocs chat`
 
-O `chat` usa o mesmo provedor, o mesmo modelo, a mesma chave selada e os mesmos limites de `config.ai`:
+O `chat` usa o mesmo provedor, o mesmo modelo, a mesma chave selada e os mesmos limites de `config.ai`, menos `contextChars` e `concurrency`:
 
 ```bash
 gitpagedocs chat "what does this project do?"
@@ -302,4 +305,4 @@ git diff | gitpagedocs chat "review this diff"
 gitpagedocs chat --project "where is the API key read?"
 ```
 
-Sem pergunta e em um terminal, o comando abre uma conversa. Os comandos da conversa são `/clear`, `/help` e `/exit`, e Ctrl+C interrompe uma resposta. Com `--project`, cada pergunta segue com os trechos mais próximos dos arquivos de texto da pasta atual, e as fontes usadas são impressas. `--system` substitui as instruções iniciais dadas ao modelo.
+Sem pergunta e em um terminal, o comando abre uma conversa. Os comandos da conversa são `/clear`, `/help` e `/exit`, e Ctrl+C interrompe uma resposta. Com `--project`, cada pergunta segue com os trechos mais próximos dos arquivos de texto da pasta atual, os mesmos que `document` lê, e as fontes usadas são impressas. `--system` substitui as instruções iniciais dadas ao modelo.
